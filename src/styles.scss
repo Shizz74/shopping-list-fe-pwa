@@ -259,6 +259,14 @@ select:valid {
   }
 }
 
+// The Material theme sets these on each radio, so a modal can't just inherit them
+app-modal .mat-mdc-radio-button.mat-accent {
+  --mat-radio-label-text-color: var(--fonts-color);
+  --mat-radio-unselected-icon-color: var(--fonts-color);
+  --mat-radio-unselected-hover-icon-color: var(--fonts-color);
+  --mat-radio-unselected-focus-icon-color: var(--fonts-color);
+}
+
 // Buttons
 .btn {
   border: none;
