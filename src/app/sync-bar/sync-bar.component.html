@@ -1,0 +1,21 @@
+@if (conflicts().length && online()) {
+  <button type="button" class="bar conflict" (click)="decide()">
+    Wymaga decyzji: {{ conflicts().length }}
+    <svg lucideChevronRight size="20"></svg>
+  </button>
+} @else if (count() && (stuck() || !online())) {
+  <a class="bar" role="status" routerLink="/do-wyslania">
+    @if (online()) {
+      Nie udało się wysłać: {{ count() }}
+    } @else {
+      <svg lucideWifiOff size="18"></svg>
+      Bez internetu, do wysłania: {{ count() }}
+    }
+    <svg lucideChevronRight size="20"></svg>
+  </a>
+} @else if (!online()) {
+  <div class="bar" role="status">
+    <svg lucideWifiOff size="18"></svg>
+    Bez internetu
+  </div>
+}

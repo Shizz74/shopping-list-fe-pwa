@@ -1,26 +1,21 @@
-<button
-  type="button"
-  aria-label="Zapisz"
-  [disabled]="status() === 'saving'"
-  (click)="save.emit()"
->
-  @switch (status()) {
-    @case ('saving') {
-      <span class="spinner"></span>
-    }
-    @case ('saved') {
-      <svg lucideSaveCheck size="30"></svg>
-    }
-    @case ('failed') {
-      <svg lucideSaveOff size="30" class="failed_icon"></svg>
-    }
-    @default {
-      @if (unsaved()) {
-        <svg lucideSavePlus size="30"></svg>
-      } @else {
-        <svg lucideSave size="30"></svg>
-      }
-    }
+@switch (status()) {
+  @case ("saved") {
+    <svg lucideCheck size="16"></svg>
+    Zapisano
   }
-</button>
-<span class="message" role="status">{{ message() }}</span>
+  @case ("saving") {
+    <svg lucideLoaderCircle size="16" class="spinner"></svg>
+    Zapisuję…
+  }
+  @case ("waiting") {
+    <a routerLink="/do-wyslania">
+      @if (wide()) {
+        <svg lucideMonitor size="17"></svg>
+        Zapisane na komputerze
+      } @else {
+        <svg lucideSmartphone size="17"></svg>
+        Zapisane w telefonie
+      }
+    </a>
+  }
+}

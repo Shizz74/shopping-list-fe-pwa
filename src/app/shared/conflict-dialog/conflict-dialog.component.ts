@@ -15,8 +15,9 @@ import { firstValueFrom } from 'rxjs';
 import { Product } from 'src/core/interface/product';
 import { ConflictService } from 'src/core/offline/conflict.service';
 import { NewItem } from 'src/core/offline/outbox.service';
-import { UnitShortPipe } from '../pipe/unit-short.pipe';
+import { shortUnit } from 'src/core/short-unit';
 import { ModalComponent } from '../modal/modal.component';
+import { DiscardDialogComponent } from '../discard-dialog/discard-dialog.component';
 import { ConflictResolver } from './conflict-resolver';
 
 const TEXTS = {
@@ -29,17 +30,18 @@ const TEXTS = {
 @Component({
   selector: 'app-conflict-dialog',
   templateUrl: './conflict-dialog.component.html',
-  styleUrls: ['./conflict-dialog.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ModalComponent, UnitShortPipe],
+  imports: [ModalComponent],
 })
 export class ConflictDialogComponent {
   private resolver = inject(ConflictResolver);
   private conflicts = inject(ConflictService);
   private dialogRef = inject(MatDialogRef);
+  private dialog = inject(MatDialog);
 
   entry = inject<NewItem>(MAT_DIALOG_DATA);
   texts = TEXTS[this.entry.kind];
+  shortUnit = shortUnit;
   isColor = this.entry.conflict === 'color_exist';
   /** Anything else than a taken name or color. */
   isOther = !this.entry.conflict?.endsWith('_exist');
@@ -108,6 +110,19 @@ export class ConflictDialogComponent {
       : { name: this.name().trim() };
     this.conflicts.askAgain(this.entry.item._id);
     this.finish(() => this.resolver.retry(this.entry, change));
+  }
+
+  /** The user doesn't want the new item any more. */
+  discard(): void {
+    this.dialog
+      .open<DiscardDialogComponent, NewItem, boolean>(DiscardDialogComponent, {
+        data: this.entry,
+        width: '400px',
+      })
+      .afterClosed()
+      .subscribe((discarded) => {
+        if (discarded) this.dialogRef.close();
+      });
   }
 
   private async finish(action: () => Promise<void>): Promise<void> {

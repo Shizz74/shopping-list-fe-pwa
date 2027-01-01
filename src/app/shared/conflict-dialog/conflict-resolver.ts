@@ -58,6 +58,39 @@ export class ConflictResolver {
     this.sync.sendNow();
   }
 
+  /** Number of changes which would go away together with the item. */
+  countProducts({ kind, item }: NewItem): number {
+    return kind === 'list'
+      ? parseDraft(readDraft(item._id)).upsert.length
+      : this.outbox
+          .products()
+          .filter(({ categoryId }) => categoryId?._id === item._id).length;
+  }
+
+  /**
+   * Gives up the new item; the server has never had it. Products of a category
+   * need another one.
+   */
+  async discard({ kind, item }: NewItem, moveTo?: Category): Promise<void> {
+    const openHere = this.router.url.includes(item._id);
+    await this.conflicts.changeData(
+      () => {
+        if (kind === 'product') {
+          this.changeDrafts((products) =>
+            products.filter(({ _id }) => _id !== item._id),
+          );
+        }
+        if (kind === 'category' && moveTo) {
+          this.changeCategory(item._id, () => moveTo);
+        }
+        if (kind === 'list') writeDraft(item._id, null);
+        this.outbox.remove(item._id);
+      },
+      openHere ? '/listy' : undefined,
+    );
+    this.sync.sendNow();
+  }
+
   /** Replaces the new item with the one from the server. */
   async useExisting({ kind, item }: NewItem, existing: Item): Promise<void> {
     const openHere = this.router.url.includes(item._id);

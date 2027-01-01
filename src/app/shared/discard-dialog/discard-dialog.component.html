@@ -1,0 +1,46 @@
+<app-modal #modal [heading]="heading" [showClose]="false">
+  <strong>{{ entry.item.name }}</strong>
+  @switch (entry.kind) {
+    @case ("product") {
+      <p>Zniknie też z list zakupów na tym urządzeniu.</p>
+    }
+    @case ("list") {
+      @if (productCount) {
+        <p>Znikną też produkty na tej liście: {{ productCount }}.</p>
+      }
+    }
+    @case ("category") {
+      @if (productCount) {
+        <div class="field">
+          <label for="discard-target">
+            Liczba nowych produktów: {{ productCount }}. Przenieś je do:
+          </label>
+          <select
+            #target
+            id="discard-target"
+            class="input"
+            (change)="targetId.set(target.value)"
+          >
+            <option value="" disabled selected>Wybierz kategorię</option>
+            @for (category of targets(); track category._id) {
+              <option [value]="category._id">{{ category.name }}</option>
+            }
+          </select>
+        </div>
+      }
+    }
+  }
+  <div class="buttons">
+    <button type="button" class="btn" cdkFocusInitial (click)="modal.close()">
+      Nie
+    </button>
+    <button
+      type="button"
+      class="btn danger"
+      [disabled]="!canDiscard()"
+      (click)="discard()"
+    >
+      Nie dodawaj
+    </button>
+  </div>
+</app-modal>
