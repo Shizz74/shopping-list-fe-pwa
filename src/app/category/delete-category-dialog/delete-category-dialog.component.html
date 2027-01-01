@@ -1,0 +1,53 @@
+<app-modal #modal heading="Usuwanie kategorii" [busy]="busy()">
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">{{ error() }}</div>
+  }
+  <p>Czy na pewno chcesz usunąć kategorię?</p>
+  <strong>{{ category.name }}</strong>
+  <form (ngSubmit)="confirm()">
+    @if (productCount(); as count) {
+      <div class="form-group">
+        <label for="target-category">
+          Liczba produktów w tej kategorii: {{ count }}. Przenieś je do:
+        </label>
+        <select
+          id="target-category"
+          name="target"
+          [(ngModel)]="targetId"
+          [disabled]="busy()"
+          required
+        >
+          <option value="" disabled>Wybierz kategorię</option>
+          @for (item of targets(); track item._id) {
+            <option [value]="item._id">{{ item.name }}</option>
+          }
+        </select>
+        <button
+          type="button"
+          class="btn new_category"
+          [disabled]="busy()"
+          (click)="openNewCategory()"
+        >
+          + Nowa kategoria
+        </button>
+      </div>
+    }
+    <div class="button-section">
+      <button
+        type="button"
+        class="btn btn--decline"
+        cdkFocusInitial
+        (click)="modal.close()"
+      >
+        Nie
+      </button>
+      <button
+        type="submit"
+        class="btn btn--accept"
+        [disabled]="busy() || !canDelete()"
+      >
+        {{ productCount() ? "Przenieś i usuń" : "Tak" }}
+      </button>
+    </div>
+  </form>
+</app-modal>

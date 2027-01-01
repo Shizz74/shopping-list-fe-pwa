@@ -8,17 +8,15 @@ import {
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
-import { map } from 'rxjs/operators';
 import { CategoryService } from 'src/core/_service/category.service';
-import { ProductService } from 'src/core/_service/product.service';
 import { Category } from 'src/core/interface/category';
 import { OutboxService } from 'src/core/offline/outbox.service';
-import { confirmAction } from '../shared/confirm-dialog/confirm-dialog.component';
 import {
   ItemTableComponent,
   TableItem,
 } from '../shared/item-table/item-table.component';
 import { LoadErrorComponent } from '../shared/load-error/load-error.component';
+import { DeleteCategoryDialogComponent } from './delete-category-dialog/delete-category-dialog.component';
 
 @Component({
   selector: 'app-category',
@@ -29,7 +27,6 @@ import { LoadErrorComponent } from '../shared/load-error/load-error.component';
 export class CategoryComponent implements OnInit {
   private categoryService = inject(CategoryService);
   private outbox = inject(OutboxService);
-  private productService = inject(ProductService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
 
@@ -53,12 +50,14 @@ export class CategoryComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.categoryService
-      .getAllCategories()
-      .subscribe({
-        next: (categories) => this.categories.set(categories),
-        error: () => this.failed.set(true),
-      });
+    this.load();
+  }
+
+  private load(): void {
+    this.categoryService.getAllCategories().subscribe({
+      next: (categories) => this.categories.set(categories),
+      error: () => this.failed.set(true),
+    });
   }
 
   open({ _id }: TableItem) {
@@ -66,30 +65,13 @@ export class CategoryComponent implements OnInit {
   }
 
   remove({ _id, name }: TableItem) {
-    confirmAction(this.dialog, {
-      heading: 'Usuwanie kategorii',
-      question: 'Czy na pewno chcesz usunąć kategorię?',
-      name,
-      action: () => this.categoryService.deleteCategory(_id),
-      warning: this.usageWarning(_id),
-    }).subscribe(() =>
-      this.categories.update(
-        (categories) =>
-          categories?.filter((category) => category._id !== _id) ?? null,
-      ),
-    );
-  }
-
-  private usageWarning(categoryId: string) {
-    return this.productService.fetchProducts().pipe(
-      map((products) => {
-        const used = products.filter(
-          (product) => product.categoryId?._id === categoryId,
-        ).length;
-        return used
-          ? `Liczba produktów w tej kategorii: ${used}. Zostaną bez kategorii.`
-          : '';
-      }),
-    );
+    this.dialog
+      .open(DeleteCategoryDialogComponent, {
+        data: { _id, name },
+        width: '400px',
+      })
+      .afterClosed()
+      // A new category may be added there, even if nothing is deleted then.
+      .subscribe(() => this.load());
   }
 }
