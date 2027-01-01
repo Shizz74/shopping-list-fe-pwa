@@ -78,7 +78,7 @@ export class ListEditorStore {
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.refresh());
 
-    // A new product has just reached the server, so its place on the list can too.
+    // The list or its new product has just reached the server, so the rest can too.
     effect(() => {
       this.outbox.pendingIds();
       untracked(() => {
@@ -150,7 +150,13 @@ export class ListEditorStore {
     this.retries = 0;
     this.save();
     // The save waits for a connection, so the tap needs its own answer.
-    if (!navigator.onLine && this.hasUnsavedChanges()) this.showStatus('failed');
+    const waits = !navigator.onLine || this.isNew();
+    if (waits && this.hasUnsavedChanges()) this.showStatus('failed');
+  }
+
+  /** The server doesn't know this list yet; SyncService sends it first. */
+  private isNew(): boolean {
+    return this.outbox.pendingIds().has(this.listId);
   }
 
   private save(): void {
@@ -159,7 +165,7 @@ export class ListEditorStore {
     if (this.saving || !this.hasUnsavedChanges()) return;
     if (this.loadState() !== 'ready') return;
     // Changes stay on the device; the 'online' event saves them.
-    if (!navigator.onLine) return;
+    if (!navigator.onLine || this.isNew()) return;
 
     const changes = this.outbox.withoutPending(
       diffProducts(this.base(), this.draft()),
@@ -233,7 +239,7 @@ export class ListEditorStore {
 
   /** Takes changes made by others, keeping the ones not saved here yet. */
   private refresh(): void {
-    if (this.loadState() !== 'ready' || this.saving) return;
+    if (this.loadState() !== 'ready' || this.saving || this.isNew()) return;
     if (document.visibilityState === 'hidden') return;
 
     const base = this.base();

@@ -1,11 +1,17 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 
 import { List, ListChanges } from '../interface/list'
 import { env } from '../../environments/environment'
 import { defer, Observable } from 'rxjs';
-import { finalize, shareReplay, tap } from 'rxjs/operators';
-import { cacheThenFetch, readCache, updateCache } from '../offline/local-cache';
+import { finalize, map, shareReplay, tap } from 'rxjs/operators';
+import {
+  addMissing,
+  cacheThenFetch,
+  readCache,
+  updateCache,
+} from '../offline/local-cache';
+import { newObjectId, OutboxService } from '../offline/outbox.service';
 import { Product } from '../interface/product';
 
 /** A save which hasn't been answered yet. */
@@ -19,6 +25,7 @@ export interface ListSave {
 })
 export class ListsService {
 
+  private outbox = inject(OutboxService);
   private saves = new Map<string, ListSave>();
 
   constructor(
@@ -26,13 +33,38 @@ export class ListsService {
   ) { }
 
   getAllLists(): Observable<List[]> {
-    return cacheThenFetch('lists', this.http.get<List[]>(env.apiUrl + '/lists'));
+    return cacheThenFetch(
+      'lists',
+      this.http.get<List[]>(env.apiUrl + '/lists'),
+    ).pipe(map((lists) => addMissing(lists, this.outbox.lists())));
   }
 
-  saveList(body: List){
-    return this.http.post<List>(`${env.apiUrl}/list`, body).pipe(
-      tap((list) => updateCache<List>('lists', (lists) => [...lists, list])),
+  /** Without internet the list waits on the device and is sent later. */
+  saveList({ name }: Pick<List, 'name'>): Observable<List> {
+    const item: List = {
+      _id: newObjectId(),
+      name,
+      products: [],
+      date: new Date().toISOString(),
+    };
+    return this.outbox.create({ kind: 'list', item }, this.send(item), () =>
+      this.storedLists().some(
+        (list) => list.name === name && list._id !== item._id,
+      )
+        ? 'list_exist'
+        : null,
     );
+  }
+
+  /** Can be repeated: the server saves a list with the same id only once. */
+  send({ _id, name }: List): Observable<List> {
+    return this.http
+      .post<List>(`${env.apiUrl}/list`, { _id, name })
+      .pipe(
+        tap((saved) =>
+          updateCache<List>('lists', (lists) => addMissing(lists, [saved])),
+        ),
+      );
   }
 
   deleteList(_id: string){
@@ -52,7 +84,11 @@ export class ListsService {
 
   /** Only the copy from the device; null when there is none. */
   storedList(_id: string): List | null {
-    return readCache<List>('lists')?.find((list) => list._id === _id) ?? null;
+    return this.storedLists().find((list) => list._id === _id) ?? null;
+  }
+
+  private storedLists(): List[] {
+    return addMissing(readCache<List>('lists') ?? [], this.outbox.lists());
   }
 
   editList(_id: string, body: List){

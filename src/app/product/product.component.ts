@@ -49,7 +49,7 @@ export class ProductComponent implements OnInit {
         name,
         color: categoryId?.color ?? null,
         ...(this.outbox.pendingIds().has(_id)
-          ? { note: 'czeka na wysłanie', locked: true }
+          ? { note: 'czeka na wysłanie', noOpen: true, noDelete: true }
           : { note: categoryId ? undefined : 'bez kategorii' }),
       }),
     ),

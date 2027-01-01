@@ -8,8 +8,8 @@
       <div class="table_row" [style.border-left]="border(item)">
         <div
           class="table_column"
-          [class.locked]="item.locked"
-          (click)="item.locked || open.emit(item)"
+          [class.no_open]="item.noOpen"
+          (click)="item.noOpen || open.emit(item)"
         >
           {{ item.name }}
           @if (item.note) {
@@ -20,7 +20,7 @@
           type="button"
           class="table_column delete"
           [class.plain]="trashIcon()"
-          [disabled]="item.locked"
+          [disabled]="item.noDelete"
           (click)="remove.emit(item)"
         >
           <img

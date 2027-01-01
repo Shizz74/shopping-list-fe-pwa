@@ -4,9 +4,7 @@ import { timeout } from 'rxjs/operators';
 import { CategoryService } from '../_service/category.service';
 import { ListsService } from '../_service/lists.service';
 import { ProductService } from '../_service/product.service';
-import { Category } from '../interface/category';
 import { ListChanges } from '../interface/list';
-import { Product } from '../interface/product';
 import {
   draftListIds,
   parseDraft,
@@ -107,7 +105,7 @@ export class SyncService {
   /** Categories first, because products need them. */
   private async sendNewItems(): Promise<boolean> {
     let allSent = true;
-    for (const kind of ['category', 'product']) {
+    for (const kind of ['category', 'product', 'list']) {
       for (const entry of this.outbox.items()) {
         if (entry.kind !== kind || entry.conflict) continue;
         if (this.outbox.waitsForCategory(entry)) continue;
@@ -117,13 +115,22 @@ export class SyncService {
     return allSent;
   }
 
+  private requestFor(entry: NewItem): Observable<NewItem['item']> {
+    switch (entry.kind) {
+      case 'category':
+        return this.categoryService.send(entry.item);
+      case 'product':
+        return this.productService.send(entry.item);
+      case 'list':
+        return this.listsService.send(entry.item);
+    }
+  }
+
   private async sendNewItem(entry: NewItem): Promise<boolean> {
-    const request: Observable<Product | Category> =
-      entry.kind === 'product'
-        ? this.productService.send(entry.item)
-        : this.categoryService.send(entry.item);
     try {
-      await firstValueFrom(request.pipe(timeout(REQUEST_TIMEOUT)));
+      await firstValueFrom(
+        this.requestFor(entry).pipe(timeout(REQUEST_TIMEOUT)),
+      );
       this.outbox.remove(entry.item._id);
       return true;
     } catch (error) {
@@ -150,6 +157,9 @@ export class SyncService {
   }
 
   private async sendDraft(listId: string, draft: string): Promise<boolean> {
+    // A new list has to be on the server before its products.
+    if (this.outbox.pendingIds().has(listId)) return true;
+
     const changes = parseDraft(draft);
     const ready = this.outbox.withoutPending(changes);
     // The list is sent again when its new products reach the server.

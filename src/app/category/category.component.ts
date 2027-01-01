@@ -45,7 +45,8 @@ export class CategoryComponent implements OnInit {
         color: color ?? null,
         ...(this.outbox.pendingIds().has(_id) && {
           note: 'czeka na wysłanie',
-          locked: true,
+          noOpen: true,
+          noDelete: true,
         }),
       }),
     ),

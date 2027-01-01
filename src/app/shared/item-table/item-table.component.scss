@@ -1,8 +1,13 @@
 .note {
   color: darkgrey;
+  white-space: nowrap;
 }
 
-.table_column.locked {
+.table_column:first-child {
+  text-align: start;
+}
+
+.table_column.no_open {
   cursor: default;
 }
 

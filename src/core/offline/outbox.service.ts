@@ -2,13 +2,14 @@ import { computed, Injectable, signal } from '@angular/core';
 import { defer, Observable, of, Subject, throwError } from 'rxjs';
 import { catchError, timeout } from 'rxjs/operators';
 import { Category } from '../interface/category';
-import { ListChanges } from '../interface/list';
+import { List, ListChanges } from '../interface/list';
 import { Product } from '../interface/product';
 
 /** Something created on the device which the server doesn't have yet. */
 export type NewItem = (
   | { kind: 'category'; item: Category }
   | { kind: 'product'; item: Product }
+  | { kind: 'list'; item: List }
 ) & {
   /** Code from the server when it refused the item, e.g. a taken name. */
   conflict?: string;
@@ -27,7 +28,7 @@ export function newObjectId(): string {
   );
 }
 
-/** New products and categories waiting to be sent. */
+/** New categories, products and lists waiting to be sent. */
 @Injectable({ providedIn: 'root' })
 export class OutboxService {
   private newItems = signal(this.read());
@@ -47,6 +48,11 @@ export class OutboxService {
       entry.kind === 'category' ? [entry.item] : [],
     ),
   );
+  readonly lists = computed(() =>
+    this.newItems().flatMap((entry) =>
+      entry.kind === 'list' ? [entry.item] : [],
+    ),
+  );
   /** Emits when an item starts waiting. */
   readonly added = new Subject<void>();
 
@@ -61,7 +67,7 @@ export class OutboxService {
    * Sends a new item, or keeps it for later when there is no connection.
    * `findTaken` looks for the same name or color on the device.
    */
-  create<T extends Product | Category>(
+  create<T extends NewItem['item']>(
     entry: NewItem & { item: T },
     request: Observable<T>,
     findTaken: () => string | null,
