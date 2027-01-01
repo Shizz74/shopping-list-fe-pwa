@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
 import { ProductService } from 'src/core/_service/product.service';
 import { ProductFormValue } from 'src/core/interface/product';
 import { ProductFormComponent } from '../product-form/product-form.component';
+import { OutboxService } from 'src/core/offline/outbox.service';
 
 @Component({
   selector: 'app-add-product',
@@ -19,6 +20,7 @@ import { ProductFormComponent } from '../product-form/product-form.component';
 })
 export class AddProductComponent {
   private productService = inject(ProductService);
+  private outbox = inject(OutboxService);
   private router = inject(Router);
   private form = viewChild.required(ProductFormComponent);
 
@@ -30,10 +32,15 @@ export class AddProductComponent {
   save(product: ProductFormValue) {
     this.saving.set(true);
     this.productService.saveProduct(product).subscribe({
-      next: () => {
+      next: ({ _id }) => {
         this.saving.set(false);
         this.form().reset();
-        this.showAlert('Zapisane!', false);
+        this.showAlert(
+          this.outbox.pendingIds().has(_id)
+            ? 'Zapisane w telefonie. Wyśle się, gdy będzie internet.'
+            : 'Zapisane!',
+          false,
+        );
       },
       error: (error) => {
         this.saving.set(false);

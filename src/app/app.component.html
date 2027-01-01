@@ -1,2 +1,5 @@
-<router-outlet></router-outlet>
+@if (!screenHidden()) {
+  <router-outlet></router-outlet>
+}
+<app-sync-bar />
 <app-menu></app-menu>

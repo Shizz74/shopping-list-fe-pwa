@@ -1,0 +1,22 @@
+.bar {
+  position: absolute;
+  z-index: 1; // over the shadow of the menu
+  bottom: 50px; // height of the menu
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 500px;
+  height: 28px;
+  padding: 0 10px;
+  border: none;
+  background: var(--bg-color-lighter);
+  color: var(--fonts-color);
+  font: 14px / 28px Roboto, "Helvetica Neue", sans-serif;
+  text-align: center;
+}
+
+.conflict {
+  background: var(--active-color);
+  cursor: pointer;
+}

@@ -13,7 +13,7 @@
       </div>
       <div class="button-section">
         <a routerLink="/listy" class="btn btn--decline reset-links">Wróć bez zapisywania</a>
-        <button type="submit" class="btn btn--accept" [disabled]="!addList.valid">Zapisz</button>
+        <button type="submit" class="btn btn--accept" [disabled]="!addList.valid || saving">Zapisz</button>
       </div>
     </form>
   </div>

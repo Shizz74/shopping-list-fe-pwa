@@ -26,6 +26,12 @@
   <div class="table_container fixed_header">
     <div class="alert alert-danger">Nie udało się pobrać listy</div>
   </div>
+} @else if (store.loadState() === "deleted") {
+  <div class="table_container fixed_header">
+    <div class="alert alert-danger">
+      Ta lista została usunięta. Zmiany nie będą już zapisywane.
+    </div>
+  </div>
 }
 
 @if (!addModalOpen) {
@@ -135,4 +141,6 @@
       }
     </main>
   </div>
+} @else if (productsFailed() && addModalOpen) {
+  <app-load-error />
 }

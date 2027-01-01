@@ -1,9 +1,25 @@
+import { signal } from '@angular/core';
 import { ListChanges } from 'src/core/interface/list';
 
 // Unsaved changes kept on the device, so closing the app doesn't lose them.
 // Storage can be full or blocked; autosave still works then, only without a copy.
 
-const key = (listId: string) => `list-draft-${listId}`;
+const PREFIX = 'list-draft-';
+const key = (listId: string) => PREFIX + listId;
+
+/** Lists which have unsaved changes. */
+export function draftListIds(): string[] {
+  try {
+    return Object.keys(localStorage)
+      .filter((name) => name.startsWith(PREFIX))
+      .map((name) => name.slice(PREFIX.length));
+  } catch {
+    return [];
+  }
+}
+
+/** Number of lists with unsaved changes. */
+export const draftCount = signal(draftListIds().length);
 
 export function readDraft(listId: string): string | null {
   try {
@@ -19,6 +35,7 @@ export function writeDraft(listId: string, draft: string | null): void {
     if (draft === null) localStorage.removeItem(key(listId));
     else localStorage.setItem(key(listId), draft);
   } catch {}
+  draftCount.set(draftListIds().length);
 }
 
 export function parseDraft(draft: string | null): ListChanges {

@@ -9,7 +9,6 @@ export interface Product {
         _id: string;
         name: string;
         color: string;
-        date: Date;
     } | null; // null when its category was deleted
 }
 

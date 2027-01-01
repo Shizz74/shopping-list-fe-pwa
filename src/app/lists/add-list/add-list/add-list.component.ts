@@ -17,6 +17,7 @@ export class AddListComponent implements OnInit {
   error = false;
   message = '';
   alert = false;
+  saving = false;
 
   addList = new UntypedFormGroup({
     name: new UntypedFormControl(this.getDefaultName(), [Validators.required]),
@@ -36,6 +37,9 @@ export class AddListComponent implements OnInit {
   }
 
   onSubmit() {
+    // The answer can take a while and a second tap would add another list.
+    if (this.saving) return;
+    this.saving = true;
     this.listsService.saveList(this.addList.value).subscribe(
       (res) => {
         this.error = false;
@@ -49,9 +53,12 @@ export class AddListComponent implements OnInit {
         this.router.navigate(['/listy']);
       },
       (error) => {
+        this.saving = false;
         this.error = true;
-        if (error.error === 'list_exist')
-          this.message = 'Lista z taką nazwą już istnieje';
+        this.message =
+          error.error === 'list_exist'
+            ? 'Lista z taką nazwą już istnieje'
+            : 'Ups, coś poszło nie tak. Spróbuj ponownie później.';
 
         this.alert = true;
         this.cdr.markForCheck();

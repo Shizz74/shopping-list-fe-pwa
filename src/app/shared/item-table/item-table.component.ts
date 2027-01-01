@@ -14,6 +14,8 @@ export interface TableItem {
   color?: string | null;
   /** Grey text after the name. */
   note?: string;
+  noOpen?: boolean;
+  noDelete?: boolean;
 }
 
 /** Names with a delete button, sorted by clicking the header. */

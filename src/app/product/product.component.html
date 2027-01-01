@@ -6,4 +6,6 @@
     (open)="open($event)"
     (remove)="remove($event)"
   />
+} @else if (failed()) {
+  <app-load-error />
 }

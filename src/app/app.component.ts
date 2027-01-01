@@ -1,14 +1,24 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { ConflictService } from 'src/core/offline/conflict.service';
+import { SyncService } from 'src/core/offline/sync.service';
 import { MenuComponent } from './menu/menu.component';
+import { SyncBarComponent } from './sync-bar/sync-bar.component';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, MenuComponent],
+  imports: [RouterOutlet, MenuComponent, SyncBarComponent],
 })
 export class AppComponent {
   title = 'shopping-list-fe-pwa';
+
+  screenHidden = inject(ConflictService).screenHidden;
+
+  constructor() {
+    inject(ConflictService).start();
+    inject(SyncService).start();
+  }
 }

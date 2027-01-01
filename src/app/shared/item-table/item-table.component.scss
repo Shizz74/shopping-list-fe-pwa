@@ -1,10 +1,24 @@
 .note {
   color: darkgrey;
+  white-space: nowrap;
+}
+
+.table_column:first-child {
+  text-align: start;
+}
+
+.table_column.no_open {
+  cursor: default;
 }
 
 .table_column.delete {
   background-color: var(--decline-color);
   border-top: 1px solid #ffffff29;
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
 
   &.plain {
     background: none;

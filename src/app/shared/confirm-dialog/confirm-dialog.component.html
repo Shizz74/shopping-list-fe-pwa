@@ -1,8 +1,6 @@
 <app-modal #modal [heading]="data.heading" [busy]="busy()">
-  @if (failed()) {
-    <div class="alert alert-danger" role="alert">
-      Nie udało się. Spróbuj ponownie.
-    </div>
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">{{ error() }}</div>
   }
   <p>{{ data.question }}</p>
   <strong>{{ data.name }}</strong>
