@@ -9,7 +9,7 @@
 <app-table-header [(searchTerm)]="searchTerm" [showSearch]="addModalOpen">
   <button class="add_btn" (click)="openProductsModalFn()">
     @if (!addModalOpen) {
-      <img width="30px" src="assets/icons/plus-64-green.png" alt="" />
+      <svg lucideCirclePlus size="30" class="add_icon"></svg>
     }
     @if (addModalOpen) {
       <span>Wróć</span>
@@ -60,16 +60,18 @@
               <button
                 type="button"
                 class="table_column remove_product"
+                aria-label="Odejmij"
                 (click)="removeFromList(product)"
               >
-                <img src="assets/icons/minus-64-white.png" alt="Odejmij" />
+                <svg lucideCircleMinus size="30"></svg>
               </button>
               <button
                 type="button"
                 class="table_column already_bought"
+                aria-label="Kupione"
                 (click)="alreadyBought(product)"
               >
-                <img src="assets/icons/checkmark-64-white.png" alt="Kupione" />
+                <svg lucideCircleCheck size="30"></svg>
               </button>
             </app-product-row>
           }
@@ -96,12 +98,10 @@
                 <button
                   type="button"
                   class="table_column already_bought bought"
+                  aria-label="Przywróć do kupienia"
                   (click)="alreadyBought(product)"
                 >
-                  <img
-                    src="assets/icons/minus-64-white.png"
-                    alt="Przywróć do kupienia"
-                  />
+                  <svg lucideCircleMinus size="30"></svg>
                 </button>
               </app-product-row>
             }
@@ -132,10 +132,11 @@
           <button
             type="button"
             class="table_column remove_product"
+            aria-label="Odejmij"
             [disabled]="product.amountToBuy === 0"
             (click)="removeFromList(product)"
           >
-            <img src="assets/icons/minus-64-white.png" alt="Odejmij" />
+            <svg lucideCircleMinus size="30"></svg>
           </button>
         </app-product-row>
       }

@@ -4,6 +4,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { LucideCirclePlus } from '@lucide/angular';
 import { Product } from 'src/core/interface/product';
 import { UnitShortPipe } from '../../../shared/pipe/unit-short.pipe';
 
@@ -13,7 +14,7 @@ import { UnitShortPipe } from '../../../shared/pipe/unit-short.pipe';
   templateUrl: './product-row.component.html',
   styleUrls: ['./product-row.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [UnitShortPipe],
+  imports: [UnitShortPipe, LucideCirclePlus],
   host: {
     class: 'table_row',
     '[style.border-left]':

@@ -2,23 +2,23 @@
   <ul class="flex-center">
     <li>
       <a class="flex-center menu" (click)="setActive('list')" routerLink="/listy">
-        <img width="35px" [src]="activeElement === 'list' ? 'assets/icons/shopping-cart-48-pink.png' : 'assets/icons/shopping-cart-48-white.png'" alt="">
+        <svg lucideShoppingCart size="32" [class.active]="activeElement === 'list'"></svg>
       </a>
     </li>
     <li>
       <a class="flex-center menu" (click)="setActive('products')" routerLink="/produkty">
-        <img width="35px" [src]="activeElement === 'products' ? 'assets/icons/products-50-pink.png' : 'assets/icons/products-50-white.png'" alt="">
+        <svg lucideShoppingBasket size="32" [class.active]="activeElement === 'products'"></svg>
       </a>
     </li>
     <li>
       <a class="flex-center menu" (click)="setActive('category')" routerLink="/kategorie">
-        <img width="35px" [src]="activeElement === 'category' ? 'assets/icons/category-50-pink.png' : 'assets/icons/category-50-white.png'" alt="">
+        <svg lucideLayoutGrid size="32" [class.active]="activeElement === 'category'"></svg>
       </a>
     </li>
     @if (addItemUrl !== '') {
       <li>
         <a class="flex-center" routerLink="{{ addItemUrl }}" >
-          <img width="35px" src="assets/icons/plus-64-white.png" alt="">
+          <svg lucideCirclePlus size="32"></svg>
         </a>
       </li>
     }
