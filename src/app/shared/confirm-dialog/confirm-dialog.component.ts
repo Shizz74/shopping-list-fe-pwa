@@ -12,6 +12,7 @@ import {
 } from '@angular/material/dialog';
 import { Observable } from 'rxjs';
 import { filter } from 'rxjs/operators';
+import { failureMessage } from 'src/core/offline/failure-message';
 import { ModalComponent } from '../modal/modal.component';
 
 export interface ConfirmDialogData {
@@ -38,7 +39,7 @@ export class ConfirmDialogComponent {
 
   data = inject<ConfirmDialogData>(MAT_DIALOG_DATA);
   busy = signal(false);
-  failed = signal(false);
+  error = signal('');
   warning = signal('');
   checking = signal(!!this.data.warning);
 
@@ -48,19 +49,21 @@ export class ConfirmDialogComponent {
         this.warning.set(warning);
         this.checking.set(false);
       },
-      error: () =>
-        this.warning.set('Nie udało się sprawdzić, czy można to usunąć.'),
+      error: (error) =>
+        this.warning.set(
+          failureMessage(error, 'Nie udało się sprawdzić, czy można to usunąć.'),
+        ),
     });
   }
 
   confirm() {
     this.busy.set(true);
-    this.failed.set(false);
+    this.error.set('');
     this.data.action().subscribe({
       next: () => this.dialogRef.close(true),
-      error: () => {
+      error: (error) => {
         this.busy.set(false);
-        this.failed.set(true);
+        this.error.set(failureMessage(error, 'Nie udało się. Spróbuj ponownie.'));
       },
     });
   }

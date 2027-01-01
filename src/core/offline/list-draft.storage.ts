@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ListChanges } from 'src/core/interface/list';
 
 // Unsaved changes kept on the device, so closing the app doesn't lose them.
@@ -17,6 +18,9 @@ export function draftListIds(): string[] {
   }
 }
 
+/** Number of lists with unsaved changes. */
+export const draftCount = signal(draftListIds().length);
+
 export function readDraft(listId: string): string | null {
   try {
     return localStorage.getItem(key(listId));
@@ -31,6 +35,7 @@ export function writeDraft(listId: string, draft: string | null): void {
     if (draft === null) localStorage.removeItem(key(listId));
     else localStorage.setItem(key(listId), draft);
   } catch {}
+  draftCount.set(draftListIds().length);
 }
 
 export function parseDraft(draft: string | null): ListChanges {

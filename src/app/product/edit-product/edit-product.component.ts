@@ -8,6 +8,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductService } from 'src/core/_service/product.service';
 import { ProductFormValue } from 'src/core/interface/product';
+import { failureMessage } from 'src/core/offline/failure-message';
 import { ProductFormComponent } from '../product-form/product-form.component';
 
 const ERROR_MESSAGE = 'Ups, coś poszło nie tak. Spróbuj ponownie później.';
@@ -33,7 +34,8 @@ export class EditProductComponent implements OnInit {
   ngOnInit(): void {
     this.productService.getSpecProduct(this.id).subscribe({
       next: (product) => this.product.set(product),
-      error: () => this.showAlert(ERROR_MESSAGE, true),
+      error: (error) =>
+        this.showAlert(failureMessage(error, ERROR_MESSAGE), true),
     });
   }
 
@@ -44,9 +46,9 @@ export class EditProductComponent implements OnInit {
         this.showAlert('Zapisane!', false);
         setTimeout(() => this.goBack(), 3000);
       },
-      error: () => {
+      error: (error) => {
         this.saving.set(false);
-        this.showAlert(ERROR_MESSAGE, true);
+        this.showAlert(failureMessage(error, ERROR_MESSAGE), true);
       },
     });
   }

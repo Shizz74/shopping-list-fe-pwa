@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import { timeout } from 'rxjs/operators';
 import { CategoryService } from '../_service/category.service';
@@ -25,6 +25,9 @@ export class SyncService {
   private categoryService = inject(CategoryService);
   private outbox = inject(OutboxService);
 
+  /** The last attempt failed and the next one is planned. */
+  readonly delayed = signal(false);
+
   /** Lists open on the screen save themselves. */
   private openLists = new Map<object, string>();
   /** Drafts the server refused; sending them again won't help. */
@@ -35,6 +38,8 @@ export class SyncService {
   private timer?: ReturnType<typeof setTimeout>;
 
   start(): void {
+    // Asks the browser not to clear unsent changes when the device is full.
+    navigator.storage?.persist?.().catch(() => {});
     window.addEventListener('online', () => this.sendNow());
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') this.sendNow();
@@ -82,12 +87,15 @@ export class SyncService {
     if (this.runAgain) {
       this.runAgain = false;
       this.send();
-    } else if (!allSent) {
+    } else if (allSent) {
+      this.delayed.set(false);
+    } else {
       this.scheduleRetry();
     }
   }
 
   private scheduleRetry(): void {
+    this.delayed.set(true);
     clearTimeout(this.timer);
     const delay = RETRY_DELAYS[Math.min(this.retries++, RETRY_DELAYS.length - 1)];
     this.timer = setTimeout(() => this.send(), delay);

@@ -224,6 +224,11 @@ app-modal .mat-mdc-radio-button.mat-accent {
   --mat-snack-bar-container-color: var(--bg-color-lighter);
   --mat-snack-bar-button-color: var(--active-color);
   margin-bottom: 60px;
+
+  // Not over the bar about unsent changes
+  body:has(app-sync-bar .bar) & {
+    margin-bottom: 86px;
+  }
 }
 
 // Buttons
