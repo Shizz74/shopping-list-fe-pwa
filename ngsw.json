@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1798818736941,
+  "timestamp": 1798818912159,
   "index": "https://Shizz74.github.io/shopping-list-fe-pwa/index.html",
   "assetGroups": [
     {
@@ -201,9 +201,9 @@
     "https://Shizz74.github.io/shopping-list-fe-pwa/chunk-x4mQ7LYC.js": "f5f7d40074fb0e9397506c957499adc28507f0a6",
     "https://Shizz74.github.io/shopping-list-fe-pwa/chunk-yBn5QC7q.js": "a6b2e2732d0921f85195db8f91c4ff17961c8a48",
     "https://Shizz74.github.io/shopping-list-fe-pwa/favicon.ico": "93993ecc3f5a68dae16a967c443efdfa4b15525f",
-    "https://Shizz74.github.io/shopping-list-fe-pwa/index.html": "1a2c13d14d6fb4f1300c3a1bd089dda8ef9fea72",
+    "https://Shizz74.github.io/shopping-list-fe-pwa/index.html": "bfb5f6b075ef60a85bfe0d497306a2f891c67345",
     "https://Shizz74.github.io/shopping-list-fe-pwa/main-TMUJYREA.js": "2c7bdedeea27b561ac74c1be31f4686751de5efc",
-    "https://Shizz74.github.io/shopping-list-fe-pwa/manifest.webmanifest": "dfa884b7b7adaae423e1691f3e346ec50d584b0a",
+    "https://Shizz74.github.io/shopping-list-fe-pwa/manifest.webmanifest": "d6dfe831f1d82eeb4e1c3f4e9bad40322df67441",
     "https://Shizz74.github.io/shopping-list-fe-pwa/polyfills-YP4MTO2B.js": "d18deb3bd9f86eb7d85b11265a215b7dfae782d8",
     "https://Shizz74.github.io/shopping-list-fe-pwa/styles-2GX2NUF3.css": "ee91d45cdf24157ad1a5b32ed35c92aeae6be98a"
   },
