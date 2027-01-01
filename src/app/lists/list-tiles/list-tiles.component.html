@@ -1,0 +1,64 @@
+<div class="new_list">
+  @if (naming()) {
+    <form (submit)="$event.preventDefault(); create(nameInput.value)">
+      @if (error()) {
+        <p class="alert" role="alert">{{ error() }}</p>
+      }
+      <label for="list-name">Nazwa listy (puste pole: dzisiejsza data)</label>
+      <div class="name">
+        <input
+          #nameInput
+          id="list-name"
+          class="input"
+          type="text"
+          autocomplete="off"
+          [placeholder]="defaultName()"
+        />
+        <button type="submit" class="btn main" [disabled]="saving()">
+          Utwórz
+        </button>
+      </div>
+      <button type="button" class="btn plain" (click)="naming.set(false)">
+        Anuluj
+      </button>
+    </form>
+  } @else {
+    <button type="button" class="btn main big" (click)="startNaming()">
+      <svg lucidePlus size="22"></svg>
+      Nowa lista
+    </button>
+  }
+</div>
+
+<div class="scroll">
+  @for (tile of tiles(); track tile._id) {
+    <section>
+      <a [routerLink]="['/lista-edycja', tile._id]" routerLinkActive="active">
+        <span class="title">{{ tile.name }}</span>
+        <span class="track">
+          <span class="bar" [style.width.%]="tile.percent"></span>
+        </span>
+        <span class="info">{{ tile.info }}</span>
+        @if (tile.waiting) {
+          <span class="info waiting">{{ tile.waiting }}</span>
+        }
+      </a>
+      <button
+        type="button"
+        class="icon_btn quiet"
+        [attr.aria-label]="'Usuń listę ' + tile.name"
+        (click)="remove(tile)"
+      >
+        <svg lucideTrash2 size="20"></svg>
+      </button>
+    </section>
+  } @empty {
+    @if (failed()) {
+      <app-load-error />
+    } @else {
+      <p class="empty">
+        {{ loaded() ? "Nie ma jeszcze żadnej listy." : "Wczytuję listy…" }}
+      </p>
+    }
+  }
+</div>
