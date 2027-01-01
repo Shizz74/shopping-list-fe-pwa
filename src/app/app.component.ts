@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ConflictService } from 'src/core/offline/conflict.service';
+import { PreloadService } from 'src/core/offline/preload.service';
 import { SyncService } from 'src/core/offline/sync.service';
 import { MenuComponent } from './menu/menu.component';
 import { SyncBarComponent } from './sync-bar/sync-bar.component';
@@ -20,5 +21,6 @@ export class AppComponent {
   constructor() {
     inject(ConflictService).start();
     inject(SyncService).start();
+    inject(PreloadService).start();
   }
 }
