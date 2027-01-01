@@ -1,88 +1,72 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from "@angular/router"
-import { map } from 'rxjs/operators';
-import { NgxSpinnerService } from "ngx-spinner";
-import { NgxSpinnerModule } from 'ngx-spinner';
-
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
+import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
 import { ListsService } from 'src/core/_service/lists.service';
-import { List } from '../../core/interface/list';
+import { List } from 'src/core/interface/list';
+import { confirmAction } from '../shared/confirm-dialog/confirm-dialog.component';
+import {
+  ItemTableComponent,
+  TableItem,
+} from '../shared/item-table/item-table.component';
 
 @Component({
-    selector: 'app-lists',
-    templateUrl: './lists.component.html',
-    styleUrls: ['./lists.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CommonModule, NgxSpinnerModule],
+  selector: 'app-lists',
+  templateUrl: './lists.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgxSpinnerModule, ItemTableComponent],
 })
 export class ListsComponent implements OnInit {
+  private listsService = inject(ListsService);
+  private spinner = inject(NgxSpinnerService);
+  private router = inject(Router);
+  private dialog = inject(MatDialog);
 
-  displayedColumns: string[] = ['name', 'delete'];
-  lists: List[] | any;
-  sortDirection = true;
-  deleteModal = false;
-  closeResult = '';
-  listIdToRemove= '';
-  listNameToDelete: string;
-
-  constructor(
-    private listsService: ListsService,
-    private router: Router,
-    private spinner: NgxSpinnerService,
-    private cdr: ChangeDetectorRef
-  ) {}
+  /** null until loaded */
+  lists = signal<List[] | null>(null);
+  /** Newest first */
+  items = computed(() => {
+    const lists = this.lists();
+    return (
+      lists &&
+      [...lists]
+        .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+        .map(({ _id, name }): TableItem => ({ _id, name }))
+    );
+  });
 
   ngOnInit(): void {
     this.spinner.show();
-    this.listsService.getAllLists()
-    .pipe(
-      map(lists => this.sortList(lists, this.sortDirection)
-      )
-    )
-    .subscribe(
-      (res) => {
-         this.lists = res;
-         this.spinner.hide();
-         this.cdr.markForCheck();
-      }
-    )
-  }
-
-  goToListView(_id: string) {
-    this.router.navigate(['/lista-edycja', _id])
-  }
-
-  sortList(lists, sortDirection) {
-    lists.sort((a,b) => {
-      if (sortDirection === true) {
-        return a.name < b.name ? -1 : 1
-      } else {
-        return a.name < b.name ? 1 : -1
-      }
-    });
-    this.sortDirection = !this.sortDirection;
-    return lists;
-  }
-
-  deleteList() {
-    this.listsService.deleteList(this.listIdToRemove).subscribe(
-      res => {
-        this.listsService.getAllLists().subscribe(res => {
-          this.lists = res;
-          this.deleteModal = !this.deleteModal;
-          this.cdr.markForCheck();
-        })
+    this.listsService.getAllLists().subscribe({
+      next: (lists) => {
+        this.lists.set(lists);
+        this.spinner.hide();
       },
-      error => {
-      console.log("bład");
-      }
-    )
+      error: () => this.spinner.hide(),
+    });
   }
 
-  openDeleteModal(_id: string) {
-    this.listIdToRemove = _id;
-    this.listNameToDelete = this.lists.find(list => list._id === _id).name;
-    console.log(this.listNameToDelete);
-    this.deleteModal = !this.deleteModal;
+  open({ _id }: TableItem) {
+    this.router.navigate(['/lista-edycja', _id]);
+  }
+
+  remove({ _id, name }: TableItem) {
+    confirmAction(this.dialog, {
+      heading: 'Usuwanie listy',
+      question: 'Czy na pewno chcesz usunąć listę?',
+      name,
+      action: () => this.listsService.deleteList(_id),
+    }).subscribe(() =>
+      this.lists.update(
+        (lists) => lists?.filter((list) => list._id !== _id) ?? null,
+      ),
+    );
   }
 }

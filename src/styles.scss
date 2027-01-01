@@ -221,44 +221,6 @@ select:valid {
   }
 }
 
-#customModal {
-  position: absolute;
-  top: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 222;
-  width: 100vw;
-  height: 100vh;
-  background: #4e4b5c69;
-
-  .modal-content {
-    max-width: 400px;
-    background: var(--fonts-color);
-    border-radius: 5px;
-
-    article {
-      padding: 30px 20px;
-      background: #79797941;
-    }
-
-    header,
-    footer {
-      display: flex;
-      justify-content: end;
-      padding: 10px;
-    }
-
-    footer button:nth-child(1) {
-      margin-right: 10px;
-    }
-
-    strong {
-      font-weight: bold;
-    }
-  }
-}
-
 // The Material theme sets these on each radio, so a modal can't just inherit them
 app-modal .mat-mdc-radio-button.mat-accent {
   --mat-radio-label-text-color: var(--fonts-color);
