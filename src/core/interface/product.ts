@@ -5,6 +5,8 @@ export interface Product {
     amount: number;
     amountToBuy: number;
     active: boolean;
+    /** Shared by everyone; missing in copies of products kept on lists. */
+    favourite?: boolean;
     categoryId: {
         _id: string;
         name: string;
@@ -19,9 +21,11 @@ export interface ProductFormValue {
     unit: string;
 }
 
-/** Products of one category on the list. */
+/** Products of one category, or the favourites. */
 export interface ProductGroup {
   id: string;
   name: string;
+  /** null for the favourites, which come from many categories */
+  color: string | null;
   products: Product[];
 }

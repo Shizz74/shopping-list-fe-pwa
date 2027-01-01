@@ -1,15 +1,15 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 
 import { Product, ProductFormValue } from '../interface/product'
-import { Observable } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import { Observable, throwError } from 'rxjs';
+import { catchError, map, tap } from 'rxjs/operators';
 import {
   addMissing,
-  cacheThenFetch,
   fetchToCache,
   readCache,
   updateCache,
+  watchCache,
 } from '../offline/local-cache';
 import { newObjectId, OutboxService } from '../offline/outbox.service';
 import { CategoryService } from './category.service';
@@ -35,12 +35,12 @@ export class ProductService {
 
   private request = this.http.get<Product[]>(env.apiUrl + '/products');
 
-  /** The copy from the device first, then products from the server. */
-  getAllProducts(): Observable<Product[]> {
-    return cacheThenFetch('products', this.request).pipe(
-      map((products) => addMissing(products, this.outbox.products())),
-    );
-  }
+  /** The copy from the device, always current; null when there is none. */
+  readonly products = computed<Product[] | null>(() => {
+    const added = this.outbox.products();
+    const products = watchCache<Product>('products');
+    return products || added.length ? addMissing(products ?? [], added) : null;
+  });
 
   /** Only from the server; fails without internet. */
   fetchProducts(): Observable<Product[]> {
@@ -52,7 +52,7 @@ export class ProductService {
   /** Without internet the product waits on the device and is sent later. */
   saveProduct({ name, unit, categoryId }: ProductFormValue): Observable<Product> {
     const category = this.categoryService
-      .storedCategories()
+      .categories()
       ?.find(({ _id }) => _id === categoryId);
     const item: Product = {
       _id: newObjectId(),
@@ -64,10 +64,9 @@ export class ProductService {
       categoryId: { name: '', color: '', ...category, _id: categoryId },
     };
     return this.outbox.create({ kind: 'product', item }, this.send(item), () =>
-      addMissing(
-        readCache<Product>('products') ?? [],
-        this.outbox.products(),
-      ).some((product) => product.name === name && product._id !== item._id)
+      (this.products() ?? []).some(
+        (product) => product.name === name && product._id !== item._id,
+      )
         ? 'product_exist'
         : null,
     );
@@ -109,6 +108,27 @@ export class ProductService {
     return this.http
       .put<Product>(`${env.apiUrl}/product/update/${_id}`, body)
       .pipe(tap(({ amount }) => this.updateCopy(_id, { ...body, amount })));
+  }
+
+  /** Shown at once; taken back when the server can't save it. */
+  setFavourite(_id: string, favourite: boolean): Observable<Product> {
+    const show = (value: boolean) =>
+      updateCache<Product>('products', (products) =>
+        products.map((product) =>
+          product._id === _id ? { ...product, favourite: value } : product,
+        ),
+      );
+    show(favourite);
+    return this.http
+      .put<Product>(`${env.apiUrl}/product/update/${_id}`, { favourite })
+      .pipe(
+        // Products downloaded in the meantime may still have the old value.
+        tap(() => show(favourite)),
+        catchError((error) => {
+          show(!favourite);
+          return throwError(() => error);
+        }),
+      );
   }
 
   private updateCopy(
