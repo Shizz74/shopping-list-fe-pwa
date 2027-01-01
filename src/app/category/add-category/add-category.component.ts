@@ -10,6 +10,7 @@ import { CategoryService } from 'src/core/_service/category.service';
 import { CategoryFormValue } from 'src/core/interface/category';
 import { categoryErrorMessage } from '../category-error';
 import { CategoryFormComponent } from '../category-form/category-form.component';
+import { OutboxService } from 'src/core/offline/outbox.service';
 
 @Component({
   selector: 'app-add-category',
@@ -19,6 +20,7 @@ import { CategoryFormComponent } from '../category-form/category-form.component'
 })
 export class AddCategoryComponent {
   private categoryService = inject(CategoryService);
+  private outbox = inject(OutboxService);
   private router = inject(Router);
   private form = viewChild.required(CategoryFormComponent);
 
@@ -30,10 +32,15 @@ export class AddCategoryComponent {
   save(category: CategoryFormValue) {
     this.saving.set(true);
     this.categoryService.saveCategory(category).subscribe({
-      next: () => {
+      next: ({ _id }) => {
         this.saving.set(false);
         this.form().reset();
-        this.showAlert('Zapisane!', false);
+        this.showAlert(
+          this.outbox.pendingIds().has(_id)
+            ? 'Zapisane w telefonie. Wyśle się, gdy będzie internet.'
+            : 'Zapisane!',
+          false,
+        );
       },
       error: (error) => {
         this.saving.set(false);

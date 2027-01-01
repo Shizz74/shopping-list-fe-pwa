@@ -1,17 +1,25 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 
 import { Category, CategoryFormValue } from '../interface/category';
 import { env } from '../../environments/environment'
 import { Product } from '../interface/product';
 import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
-import { cacheThenFetch, fetchToCache, readCache, updateCache } from '../offline/local-cache';
+import { map, tap } from 'rxjs/operators';
+import {
+  addMissing,
+  cacheThenFetch,
+  fetchToCache,
+  readCache,
+  updateCache,
+} from '../offline/local-cache';
+import { newObjectId, OutboxService } from '../offline/outbox.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CategoryService {
+  private outbox = inject(OutboxService);
 
   constructor(
     private http: HttpClient
@@ -21,28 +29,50 @@ export class CategoryService {
 
   /** The copy from the device first, then categories from the server. */
   getAllCategories(): Observable<Category[]> {
-    return cacheThenFetch('categories', this.request);
+    return cacheThenFetch('categories', this.request).pipe(
+      map((categories) => addMissing(categories, this.outbox.categories())),
+    );
   }
 
   /** Only from the server; fails without internet. */
   fetchCategories(): Observable<Category[]> {
-    return fetchToCache('categories', this.request);
+    return fetchToCache('categories', this.request).pipe(
+      map((categories) => addMissing(categories, this.outbox.categories())),
+    );
   }
 
   /** Only the copy from the device; null when there is none. */
   storedCategories(): Category[] | null {
-    return readCache<Category>('categories');
+    const added = this.outbox.categories();
+    const categories = readCache<Category>('categories');
+    return categories || added.length
+      ? addMissing(categories ?? [], added)
+      : null;
   }
 
-  saveCategory(category: CategoryFormValue){
-    return this.http.post<Category>(`${env.apiUrl}/category`, category).pipe(
-      tap((saved) =>
-        updateCache<Category>('categories', (categories) => [
-          ...categories,
-          saved,
-        ]),
-      ),
-    );
+  /** Without internet the category waits on the device and is sent later. */
+  saveCategory({ name, color }: CategoryFormValue): Observable<Category> {
+    const item: Category = { _id: newObjectId(), name, color };
+    return this.outbox.create({ kind: 'category', item }, this.send(item), () => {
+      const others = (this.storedCategories() ?? []).filter(
+        ({ _id }) => _id !== item._id,
+      );
+      if (others.some((other) => other.name === name)) return 'category_exist';
+      return others.some((other) => other.color === color) ? 'color_exist' : null;
+    });
+  }
+
+  /** Can be repeated: the server saves a category with the same id only once. */
+  send({ _id, name, color }: Category): Observable<Category> {
+    return this.http
+      .post<Category>(`${env.apiUrl}/category`, { _id, name, color })
+      .pipe(
+        tap((saved) =>
+          updateCache<Category>('categories', (categories) =>
+            addMissing(categories, [saved]),
+          ),
+        ),
+      );
   }
 
   deleteCategory(_id: string){

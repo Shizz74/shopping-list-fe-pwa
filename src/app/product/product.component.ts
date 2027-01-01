@@ -10,6 +10,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { ProductService } from 'src/core/_service/product.service';
 import { Product } from 'src/core/interface/product';
+import { OutboxService } from 'src/core/offline/outbox.service';
 import { confirmAction } from '../shared/confirm-dialog/confirm-dialog.component';
 import {
   ItemTableComponent,
@@ -32,6 +33,7 @@ import { LoadErrorComponent } from '../shared/load-error/load-error.component';
 })
 export class ProductComponent implements OnInit {
   private productService = inject(ProductService);
+  private outbox = inject(OutboxService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
 
@@ -46,7 +48,9 @@ export class ProductComponent implements OnInit {
         _id,
         name,
         color: categoryId?.color ?? null,
-        note: categoryId ? undefined : 'bez kategorii',
+        ...(this.outbox.pendingIds().has(_id)
+          ? { note: 'czeka na wysłanie', locked: true }
+          : { note: categoryId ? undefined : 'bez kategorii' }),
       }),
     ),
   );

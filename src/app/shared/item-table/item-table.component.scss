@@ -2,9 +2,18 @@
   color: darkgrey;
 }
 
+.table_column.locked {
+  cursor: default;
+}
+
 .table_column.delete {
   background-color: var(--decline-color);
   border-top: 1px solid #ffffff29;
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
 
   &.plain {
     background: none;

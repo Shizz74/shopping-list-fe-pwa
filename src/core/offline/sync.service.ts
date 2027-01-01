@@ -1,13 +1,19 @@
 import { inject, Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import { timeout } from 'rxjs/operators';
+import { CategoryService } from '../_service/category.service';
 import { ListsService } from '../_service/lists.service';
+import { ProductService } from '../_service/product.service';
+import { Category } from '../interface/category';
+import { ListChanges } from '../interface/list';
+import { Product } from '../interface/product';
 import {
   draftListIds,
   parseDraft,
   readDraft,
   writeDraft,
 } from './list-draft.storage';
+import { NewItem, OutboxService } from './outbox.service';
 
 const REQUEST_TIMEOUT = 30000;
 /** The last one repeats until everything is sent. */
@@ -17,6 +23,9 @@ const RETRY_DELAYS = [5000, 15000, 30000, 60000];
 @Injectable({ providedIn: 'root' })
 export class SyncService {
   private listsService = inject(ListsService);
+  private productService = inject(ProductService);
+  private categoryService = inject(CategoryService);
+  private outbox = inject(OutboxService);
 
   /** Lists open on the screen save themselves. */
   private openLists = new Map<object, string>();
@@ -31,6 +40,11 @@ export class SyncService {
     window.addEventListener('online', () => this.sendNow());
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') this.sendNow();
+    });
+    // It has just failed to be sent, so the next attempt comes a bit later.
+    this.outbox.added.subscribe(() => {
+      this.retries = 0;
+      this.scheduleRetry();
     });
     this.sendNow();
   }
@@ -63,8 +77,8 @@ export class SyncService {
     this.running = true;
     // Only one browser tab sends at a time.
     const allSent = await (navigator.locks
-      ? navigator.locks.request('sync', () => this.sendDrafts())
-      : this.sendDrafts());
+      ? navigator.locks.request('sync', () => this.sendAll())
+      : this.sendAll());
     this.running = false;
 
     if (this.runAgain) {
@@ -82,6 +96,48 @@ export class SyncService {
   }
 
   /** Returns false when something has to be sent later. */
+  private async sendAll(): Promise<boolean> {
+    // Another tab may have sent some of them while this one was waiting.
+    this.outbox.reload();
+    const itemsSent = await this.sendNewItems();
+    const draftsSent = await this.sendDrafts();
+    return itemsSent && draftsSent;
+  }
+
+  /** Categories first, because products need them. */
+  private async sendNewItems(): Promise<boolean> {
+    let allSent = true;
+    for (const kind of ['category', 'product']) {
+      for (const entry of this.outbox.items()) {
+        if (entry.kind !== kind || entry.conflict) continue;
+        if (this.outbox.waitsForCategory(entry)) continue;
+        if (!(await this.sendNewItem(entry))) allSent = false;
+      }
+    }
+    return allSent;
+  }
+
+  private async sendNewItem(entry: NewItem): Promise<boolean> {
+    const request: Observable<Product | Category> =
+      entry.kind === 'product'
+        ? this.productService.send(entry.item)
+        : this.categoryService.send(entry.item);
+    try {
+      await firstValueFrom(request.pipe(timeout(REQUEST_TIMEOUT)));
+      this.outbox.remove(entry.item._id);
+      return true;
+    } catch (error) {
+      const { status, error: message } = error as {
+        status?: number;
+        error?: unknown;
+      };
+      if (status !== 400) return false;
+      // It waits for a decision of the user.
+      this.outbox.setConflict(entry.item._id, String(message));
+      return true;
+    }
+  }
+
   private async sendDrafts(): Promise<boolean> {
     let allSent = true;
     for (const listId of draftListIds()) {
@@ -94,17 +150,26 @@ export class SyncService {
   }
 
   private async sendDraft(listId: string, draft: string): Promise<boolean> {
+    const changes = parseDraft(draft);
+    const ready = this.outbox.withoutPending(changes);
+    // The list is sent again when its new products reach the server.
+    if (!ready.upsert.length && !ready.remove.length) return true;
+
+    const waiting: ListChanges = {
+      upsert: changes.upsert.filter((product) => !ready.upsert.includes(product)),
+      remove: [],
+    };
     try {
       const list = await firstValueFrom(
         this.listsService
-          .patchProducts(listId, parseDraft(draft))
+          .patchProducts(listId, ready)
           .pipe(timeout(REQUEST_TIMEOUT)),
       );
       this.listsService.storeList(listId, list);
       // Opened in the meantime: the screen still needs its draft.
       if (this.isOpen(listId)) return true;
       if (readDraft(listId) !== draft) return false;
-      writeDraft(listId, null);
+      writeDraft(listId, waiting.upsert.length ? JSON.stringify(waiting) : null);
       return true;
     } catch (error) {
       const { status, error: message } = error as {

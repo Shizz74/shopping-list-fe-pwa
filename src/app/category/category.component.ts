@@ -12,6 +12,7 @@ import { map } from 'rxjs/operators';
 import { CategoryService } from 'src/core/_service/category.service';
 import { ProductService } from 'src/core/_service/product.service';
 import { Category } from 'src/core/interface/category';
+import { OutboxService } from 'src/core/offline/outbox.service';
 import { confirmAction } from '../shared/confirm-dialog/confirm-dialog.component';
 import {
   ItemTableComponent,
@@ -27,6 +28,7 @@ import { LoadErrorComponent } from '../shared/load-error/load-error.component';
 })
 export class CategoryComponent implements OnInit {
   private categoryService = inject(CategoryService);
+  private outbox = inject(OutboxService);
   private productService = inject(ProductService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
@@ -37,7 +39,15 @@ export class CategoryComponent implements OnInit {
   failed = signal(false);
   items = computed(() =>
     this.categories()?.map(
-      ({ _id, name, color }): TableItem => ({ _id, name, color: color ?? null }),
+      ({ _id, name, color }): TableItem => ({
+        _id,
+        name,
+        color: color ?? null,
+        ...(this.outbox.pendingIds().has(_id) && {
+          note: 'czeka na wysłanie',
+          locked: true,
+        }),
+      }),
     ),
   );
 

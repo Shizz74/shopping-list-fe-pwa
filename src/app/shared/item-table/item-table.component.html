@@ -6,7 +6,11 @@
   <main>
     @for (item of sortedItems(); track item._id) {
       <div class="table_row" [style.border-left]="border(item)">
-        <div class="table_column" (click)="open.emit(item)">
+        <div
+          class="table_column"
+          [class.locked]="item.locked"
+          (click)="item.locked || open.emit(item)"
+        >
           {{ item.name }}
           @if (item.note) {
             <span class="note">&nbsp;– {{ item.note }}</span>
@@ -16,6 +20,7 @@
           type="button"
           class="table_column delete"
           [class.plain]="trashIcon()"
+          [disabled]="item.locked"
           (click)="remove.emit(item)"
         >
           <img

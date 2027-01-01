@@ -26,6 +26,15 @@ function writeCache<T>(key: CacheKey, items: T[]): void {
   } catch {}
 }
 
+/** Adds items which are only on the device. */
+export function addMissing<T extends { _id: string }>(
+  items: T[],
+  added: T[],
+): T[] {
+  const ids = new Set(items.map(({ _id }) => _id));
+  return [...items, ...added.filter(({ _id }) => !ids.has(_id))];
+}
+
 /** Repeats in the copy a change already saved on the server. */
 export function updateCache<T>(
   key: CacheKey,

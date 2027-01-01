@@ -1,4 +1,12 @@
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import {
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  Injectable,
+  signal,
+  untracked,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent, interval, Observable } from 'rxjs';
 import { timeout } from 'rxjs/operators';
@@ -10,6 +18,7 @@ import {
   readDraft,
   writeDraft,
 } from 'src/core/offline/list-draft.storage';
+import { OutboxService } from 'src/core/offline/outbox.service';
 import { SyncService } from 'src/core/offline/sync.service';
 import { SaveStatus } from '../../shared/save-status/save-status.component';
 import { applyChanges, diffProducts, hasChanges } from './list-changes';
@@ -28,6 +37,7 @@ const RETRY_DELAYS = [5000, 15000, 30000, 60000];
 export class ListEditorStore {
   private listsService = inject(ListsService);
   private sync = inject(SyncService);
+  private outbox = inject(OutboxService);
 
   /** Last version known from the server. */
   private base = signal<Product[]>([]);
@@ -67,6 +77,16 @@ export class ListEditorStore {
     interval(REFRESH_INTERVAL)
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.refresh());
+
+    // A new product has just reached the server, so its place on the list can too.
+    effect(() => {
+      this.outbox.pendingIds();
+      untracked(() => {
+        if (this.loadState() === 'ready' && this.hasUnsavedChanges()) {
+          this.scheduleSave(AUTOSAVE_DELAY);
+        }
+      });
+    });
 
     // Leaving the screen saves the rest; the request is not cancelled.
     // What is still left on the device is then sent by SyncService.
@@ -141,10 +161,14 @@ export class ListEditorStore {
     // Changes stay on the device; the 'online' event saves them.
     if (!navigator.onLine) return;
 
-    const sent = this.draft();
-    const changes = diffProducts(this.base(), sent);
+    const changes = this.outbox.withoutPending(
+      diffProducts(this.base(), this.draft()),
+    );
+    // The rest waits for new products to reach the server.
+    if (!hasChanges(changes)) return;
+
     this.waitForSave(
-      sent,
+      applyChanges(this.base(), changes),
       this.listsService.patchProducts(this.listId, changes),
     );
   }
