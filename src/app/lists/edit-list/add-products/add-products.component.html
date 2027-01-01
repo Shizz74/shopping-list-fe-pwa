@@ -1,0 +1,57 @@
+<header class="screen_header with_back">
+  <button
+    type="button"
+    class="icon_btn only_phone"
+    aria-label="Wróć do listy"
+    (click)="back.emit()"
+  >
+    <svg lucideChevronLeft size="24"></svg>
+  </button>
+  <div class="title">
+    <h1>Dodaj produkty</h1>
+    <app-save-status class="only_phone" [status]="status()" />
+  </div>
+</header>
+
+<div class="scroll" #scroll>
+  <div [class.found]="searchTerm()">
+    @for (group of groups(); track group.id) {
+      <section>
+        <h2 class="section_title">{{ group.name }}</h2>
+        <div class="card">
+          @for (product of group.products; track product._id) {
+            <app-product-row
+              class="row"
+              [product]="product"
+              [amount]="amounts().get(product._id) ?? 0"
+              [waiting]="waiting().has(product._id)"
+              (more)="more.emit(product)"
+              (less)="less.emit(product)"
+            >
+              <app-star [product]="product" [disabled]="waiting().has(product._id)" />
+            </app-product-row>
+          }
+        </div>
+      </section>
+    } @empty {
+      @if (products()) {
+        <p class="empty">Nie ma takiego produktu w katalogu.</p>
+      } @else if (failed()) {
+        <app-load-error />
+      } @else {
+        <p class="empty">Wczytuję produkty…</p>
+      }
+    }
+  </div>
+</div>
+
+<div class="footer">
+  <button type="button" class="btn outline new_product" (click)="openNewProduct()">
+    @if (searchTerm().trim(); as name) {
+      + Nowy produkt „{{ name }}”
+    } @else {
+      + Nowy produkt
+    }
+  </button>
+  <app-search-field [(term)]="searchTerm" placeholder="Czego potrzebujesz?" />
+</div>
