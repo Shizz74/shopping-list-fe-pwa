@@ -1,0 +1,48 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.title {
+  flex: 1;
+}
+
+.scroll {
+  display: flex;
+  flex-direction: column;
+}
+
+// Close to the search field and the thumb
+.found {
+  margin-top: auto;
+}
+
+section {
+  margin-bottom: 12px;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 1000px) {
+  .title {
+    padding-left: 16px;
+  }
+
+  .footer {
+    order: 1;
+    flex-direction: column-reverse;
+  }
+
+  .scroll {
+    order: 2;
+  }
+
+  .found {
+    margin-top: 0;
+  }
+}

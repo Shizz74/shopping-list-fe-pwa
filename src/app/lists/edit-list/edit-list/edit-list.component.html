@@ -1,153 +1,139 @@
-<ngx-spinner type="ball-grid-pulse" size="medium" name="main"></ngx-spinner>
-@if (addModalOpen) {
-  <ngx-spinner
-    type="ball-grid-pulse"
-    size="medium"
-    name="add-spinner"
-  ></ngx-spinner>
-}
-<app-table-header [(searchTerm)]="searchTerm" [showSearch]="addModalOpen">
-  @if (!addModalOpen) {
-    <button type="button" aria-label="Zablokuj dotyk" (click)="guard.dim()">
-      <svg lucideLock size="30"></svg>
-    </button>
-  }
-  <button class="add_btn" (click)="openProductsModalFn()">
-    @if (!addModalOpen) {
-      <svg lucideCirclePlus size="30" class="add_icon"></svg>
-    }
-    @if (addModalOpen) {
-      <span>Wróć</span>
-    }
-  </button>
-  <app-save-status
-    [status]="store.saveStatus()"
-    [unsaved]="store.hasUnsavedChanges()"
-    (save)="store.saveNow()"
-  />
-</app-table-header>
-<app-screen-guard #guard [enabled]="!addModalOpen" />
+@if (!adding() || wide()) {
+  <section class="screen">
+    <header class="screen_header with_back">
+      <a class="icon_btn only_phone" aria-label="Wróć do list" routerLink="/listy">
+        <svg lucideChevronLeft size="24"></svg>
+      </a>
+      <div class="title">
+        <h1>{{ name() }}</h1>
+        @if (store.loadState() === "ready") {
+          <app-save-status [status]="store.saveStatus()" />
+        }
+      </div>
+      @if (!wide()) {
+        <app-screen-guard #guard />
+        <button
+          type="button"
+          class="icon_btn"
+          aria-label="Zablokuj dotyk"
+          (click)="guard.dim()"
+        >
+          <svg lucideLock size="22"></svg>
+        </button>
+      }
+    </header>
 
-@if (store.loadState() === "failed") {
-  <div class="table_container fixed_header">
-    <div class="alert alert-danger">Nie udało się pobrać listy</div>
-  </div>
-} @else if (store.loadState() === "deleted") {
-  <div class="table_container fixed_header">
-    <div class="alert alert-danger">
-      Ta lista została usunięta. Zmiany nie będą już zapisywane.
-    </div>
-  </div>
-}
-
-@if (!addModalOpen) {
-  <div class="table_container fixed_header">
-    @if (listOfProducts().length; as total) {
+    @if (products().length; as total) {
       <div class="progress">
-        <span>Kupione {{ listOfProductsBought().length }}/{{ total }}</span>
-        <div class="progress_track">
-          <div
-            class="progress_bar"
-            [style.width.%]="(100 * listOfProductsBought().length) / total"
-          ></div>
+        <div class="track">
+          <div class="bar" [style.width.%]="(100 * bought().length) / total"></div>
         </div>
+        {{ bought().length }} z {{ total }}
       </div>
     }
-    <main>
-      @for (group of groupsToBuy(); track group.id) {
-        <h2 class="category_name">{{ group.name }}</h2>
-        <div>
-          @for (product of group.products; track product._id) {
-            <app-product-row
-              [product]="product"
-              [showPlus]="true"
-              (nameClick)="addToList(product)"
-            >
-              <button
-                type="button"
-                class="table_column remove_product"
-                aria-label="Odejmij"
-                (click)="removeFromList(product)"
-              >
-                <svg lucideCircleMinus size="30"></svg>
-              </button>
-              <button
-                type="button"
-                class="table_column already_bought"
-                aria-label="Kupione"
-                (click)="alreadyBought(product)"
-              >
-                <svg lucideCircleCheck size="30"></svg>
-              </button>
-            </app-product-row>
-          }
-        </div>
-      }
-      @if (listOfProductsBought().length; as count) {
-        <div class="bought_header">
-          <button
-            type="button"
-            class="bought_toggle"
-            [attr.aria-expanded]="boughtOpen()"
-            (click)="boughtOpen.set(!boughtOpen())"
-          >
-            {{ boughtOpen() ? "▾" : "▸" }} Kupione ({{ count }})
-          </button>
-          <button type="button" class="btn" (click)="clearBought()">
-            Wyczyść
-          </button>
-        </div>
-        @if (boughtOpen()) {
-          <div>
-            @for (product of listOfProductsBought(); track product._id) {
-              <app-product-row [product]="product" [bought]="true">
-                <button
-                  type="button"
-                  class="table_column already_bought bought"
-                  aria-label="Przywróć do kupienia"
-                  (click)="alreadyBought(product)"
-                >
-                  <svg lucideCircleMinus size="30"></svg>
-                </button>
-              </app-product-row>
-            }
+
+    <div class="scroll">
+      @switch (store.loadState()) {
+        @case ("loading") {
+          <p class="empty">Wczytuję listę…</p>
+        }
+        @case ("failed") {
+          <app-load-error />
+        }
+        @case ("deleted") {
+          <div class="deleted card" role="alert">
+            <strong>Ta lista została usunięta</strong>
+            <p>Ktoś usunął ją na innym urządzeniu. Zmiany nie będą już zapisywane.</p>
+            <a class="btn main" routerLink="/listy">Wróć do list</a>
           </div>
         }
+        @default {
+          @for (group of groupsToBuy(); track group.id) {
+            <div class="card group">
+              @for (product of group.products; track product._id) {
+                <app-product-row
+                  class="row"
+                  [product]="product"
+                  [amount]="product.amountToBuy"
+                  [waiting]="waiting().has(product._id)"
+                  (more)="addToList(product)"
+                  (less)="removeFromList(product)"
+                >
+                  <button
+                    type="button"
+                    class="buy"
+                    [attr.aria-label]="'Kupione: ' + product.name"
+                    (click)="toggleBought(product)"
+                  >
+                    <span><svg lucideCheck size="22"></svg></span>
+                  </button>
+                </app-product-row>
+              }
+            </div>
+          } @empty {
+            <p class="empty">
+              {{
+                products().length
+                  ? "Wszystko kupione"
+                  : "Lista jest pusta. Dodaj pierwszy produkt."
+              }}
+            </p>
+          }
+          @if (bought().length; as count) {
+            <div class="bought_header">
+              <button
+                type="button"
+                [attr.aria-expanded]="boughtOpen()"
+                (click)="boughtOpen.set(!boughtOpen())"
+              >
+                <svg lucideChevronDown size="20" [class.closed]="!boughtOpen()"></svg>
+                Kupione ({{ count }})
+              </button>
+              @if (boughtOpen()) {
+                <button type="button" class="clear" (click)="clearBought()">
+                  Wyczyść
+                </button>
+              }
+            </div>
+            @if (boughtOpen()) {
+              <div class="card">
+                @for (product of bought(); track product._id) {
+                  <button
+                    type="button"
+                    class="row bought"
+                    [attr.aria-label]="'Przywróć do kupienia: ' + product.name"
+                    (click)="toggleBought(product)"
+                  >
+                    <app-strip [color]="product.categoryId?.color" />
+                    <svg lucideCheck size="22"></svg>
+                    <s class="row_name">{{ product.name }}</s>
+                    <span class="row_info">{{ amountOf(product) }}</span>
+                  </button>
+                }
+              </div>
+            }
+          }
+        }
       }
-    </main>
-  </div>
+    </div>
+
+    @if (!wide() && store.loadState() === "ready") {
+      <div class="footer">
+        <button type="button" class="btn main big" (click)="startAdding()">
+          <svg lucidePlus size="22"></svg>
+          Dodaj produkt
+        </button>
+      </div>
+    }
+  </section>
 }
 
-@if (products() && addModalOpen) {
-  <div class="table_container fixed_header">
-    <div class="new_product">
-      <button type="button" class="btn btn--accept" (click)="openNewProduct()">
-        @if (searchTerm().trim(); as name) {
-          + Dodaj „{{ name }}” jako nowy produkt
-        } @else {
-          + Dodaj nowy produkt
-        }
-      </button>
-    </div>
-    <main>
-      @for (
-        product of productsToDisplay() | searchfilter: searchTerm();
-        track product._id
-      ) {
-        <app-product-row [product]="product" (nameClick)="addToList(product)">
-          <button
-            type="button"
-            class="table_column remove_product"
-            aria-label="Odejmij"
-            [disabled]="product.amountToBuy === 0"
-            (click)="removeFromList(product)"
-          >
-            <svg lucideCircleMinus size="30"></svg>
-          </button>
-        </app-product-row>
-      }
-    </main>
-  </div>
-} @else if (productsFailed() && addModalOpen) {
-  <app-load-error [belowHeader]="true" />
+@if ((adding() || wide()) && store.loadState() === "ready") {
+  <app-add-products
+    [amounts]="amounts()"
+    [status]="store.saveStatus()"
+    (more)="addToList($event)"
+    (less)="removeFromList($event)"
+    (back)="stopAdding()"
+  />
 }

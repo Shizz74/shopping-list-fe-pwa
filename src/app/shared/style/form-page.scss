@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+h1 {
+  font-size: 23px !important;
+}
+
+.alert {
+  margin: 0 20px 12px;
+}
+
+app-product-form,
+app-category-form {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 20px 0;
+}
+
+@media (min-width: 1000px) {
+  h1 {
+    padding-left: 16px;
+    font-size: 22px !important;
+  }
+}

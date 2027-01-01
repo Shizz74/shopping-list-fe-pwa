@@ -3,73 +3,91 @@ import {
   Component,
   computed,
   inject,
-  OnInit,
+  Injector,
+  model,
   signal,
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { LucidePencil, LucidePlus, LucideTrash2 } from '@lucide/angular';
 import { CategoryService } from 'src/core/_service/category.service';
-import { Category } from 'src/core/interface/category';
-import { TableItem } from 'src/core/interface/table-item';
+import { ProductService } from 'src/core/_service/product.service';
+import { CategoryCount } from 'src/core/interface/category-view';
 import { OutboxService } from 'src/core/offline/outbox.service';
-import { ItemTableComponent } from '../shared/item-table/item-table.component';
+import { isWide } from 'src/core/wide-screen';
 import { LoadErrorComponent } from '../shared/load-error/load-error.component';
+import { openDiscardDialog } from '../shared/open-discard-dialog';
+import { StripComponent } from '../shared/strip/strip.component';
 import { DeleteCategoryDialogComponent } from './delete-category-dialog/delete-category-dialog.component';
 
 @Component({
   selector: 'app-category',
   templateUrl: './category.component.html',
+  styleUrls: ['./category.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ItemTableComponent, LoadErrorComponent],
+  imports: [
+    RouterLink,
+    LoadErrorComponent,
+    StripComponent,
+    LucidePencil,
+    LucidePlus,
+    LucideTrash2,
+  ],
 })
-export class CategoryComponent implements OnInit {
+export class CategoryComponent {
   private categoryService = inject(CategoryService);
+  private products = inject(ProductService).products;
   private outbox = inject(OutboxService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
+  private injector = inject(Injector);
 
-  /** null until loaded */
-  categories = signal<Category[] | null>(null);
-  /** No data from the server and no copy on the device. */
+  /** On a computer a tap picks the category, to show only its products. */
+  picked = model<string>('');
+  /** No answer from the server; important only without a copy on the device. */
   failed = signal<boolean>(false);
-  items = computed(() =>
-    this.categories()?.map(
-      ({ _id, name, color }): TableItem => ({
-        _id,
-        name,
-        color: color ?? null,
-        ...(this.outbox.pendingIds().has(_id) && {
-          note: 'czeka na wysłanie',
-          noOpen: true,
-          noDelete: true,
-        }),
-      }),
-    ),
-  );
+  categories = computed<CategoryCount[]>(() => {
+    const counts = new Map<string, number>();
+    for (const { categoryId } of this.products() ?? []) {
+      const _id = categoryId?._id ?? '';
+      counts.set(_id, (counts.get(_id) ?? 0) + 1);
+    }
+    return (this.categoryService.categories() ?? [])
+      .map((category) => ({
+        ...category,
+        count: counts.get(category._id) ?? 0,
+        waiting: this.outbox.pendingIds().has(category._id),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'pl'));
+  });
 
-  ngOnInit(): void {
-    this.load();
-  }
-
-  private load(): void {
-    this.categoryService.getAllCategories().subscribe({
-      next: (categories) => this.categories.set(categories),
+  constructor() {
+    this.categoryService.fetchCategories().subscribe({
       error: () => this.failed.set(true),
     });
   }
 
-  open({ _id }: TableItem) {
-    this.router.navigate(['/kategoria-edycja', _id]);
+  open({ _id, waiting }: CategoryCount): void {
+    if (isWide()) this.picked.set(_id);
+    else if (!waiting) this.router.navigate(['/kategoria-edycja', _id]);
   }
 
-  remove({ _id, name }: TableItem) {
+  remove({ _id, name, waiting }: CategoryCount): void {
+    if (waiting) {
+      openDiscardDialog(this.injector, _id);
+      return;
+    }
     this.dialog
-      .open(DeleteCategoryDialogComponent, {
-        data: { _id, name },
-        width: '400px',
-      })
+      .open<DeleteCategoryDialogComponent, unknown, boolean>(
+        DeleteCategoryDialogComponent,
+        { data: { _id, name }, width: '400px' },
+      )
       .afterClosed()
-      // A new category may be added there, even if nothing is deleted then.
-      .subscribe(() => this.load());
+      .subscribe((deleted) => {
+        if (!deleted) return;
+        if (this.picked() === _id) this.picked.set('');
+        // On a computer its form can be open.
+        if (this.router.url.includes(_id)) this.router.navigate(['/kategorie']);
+      });
   }
 }

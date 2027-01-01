@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import { timeout } from 'rxjs/operators';
 import { CategoryService } from '../_service/category.service';
@@ -7,6 +7,7 @@ import { ProductService } from '../_service/product.service';
 import { ListChanges } from '../interface/list';
 import {
   draftListIds,
+  draftVersion,
   parseDraft,
   readDraft,
   writeDraft,
@@ -25,14 +26,22 @@ export class SyncService {
   private categoryService = inject(CategoryService);
   private outbox = inject(OutboxService);
 
-  /** The last attempt failed and the next one is planned. */
-  readonly delayed = signal<boolean>(false);
+  readonly online = signal<boolean>(navigator.onLine);
+  /** When the server last failed to answer; null when it works. */
+  readonly failedAt = signal<Date | null>(null);
+  /** Sending right now. */
+  readonly sending = signal<boolean>(false);
 
   /** Lists open on the screen save themselves. */
   private openLists = new Map<object, string>();
   /** Drafts the server refused; sending them again won't help. */
-  private rejected = new Map<string, string>();
-  private running = false;
+  private rejected = signal<ReadonlyMap<string, string>>(new Map());
+  readonly rejectedListIds = computed<string[]>(() => {
+    draftVersion();
+    return [...this.rejected()]
+      .filter(([listId, draft]) => readDraft(listId) === draft)
+      .map(([listId]) => listId);
+  });
   private runAgain = false;
   private retries = 0;
   private timer?: ReturnType<typeof setTimeout>;
@@ -40,7 +49,11 @@ export class SyncService {
   start(): void {
     // Asks the browser not to clear unsent changes when the device is full.
     navigator.storage?.persist?.().catch(() => {});
-    window.addEventListener('online', () => this.sendNow());
+    window.addEventListener('online', () => {
+      this.online.set(true);
+      this.sendNow();
+    });
+    window.addEventListener('offline', () => this.online.set(false));
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') this.sendNow();
     });
@@ -63,6 +76,28 @@ export class SyncService {
     else this.sendNow();
   }
 
+  /** The open list saves itself, but everyone should know it can't. */
+  listSaved(saved: boolean): void {
+    this.failedAt.set(saved ? null : new Date());
+  }
+
+  /** The server refused this draft. */
+  reject(listId: string): void {
+    const draft = readDraft(listId);
+    if (draft) {
+      this.rejected.update((rejected) => new Map(rejected).set(listId, draft));
+    }
+  }
+
+  sendRejected(listId: string): void {
+    this.rejected.update((rejected) => {
+      const rest = new Map(rejected);
+      rest.delete(listId);
+      return rest;
+    });
+    this.sendNow();
+  }
+
   sendNow(): void {
     this.retries = 0;
     this.send();
@@ -70,32 +105,32 @@ export class SyncService {
 
   private async send(): Promise<void> {
     clearTimeout(this.timer);
-    if (this.running) {
+    if (this.sending()) {
       this.runAgain = true;
       return;
     }
     // The 'online' event starts it again.
     if (!navigator.onLine) return;
 
-    this.running = true;
+    this.sending.set(true);
     // Only one browser tab sends at a time.
     const allSent = await (navigator.locks
       ? navigator.locks.request('sync', () => this.sendAll())
       : this.sendAll());
-    this.running = false;
+    this.sending.set(false);
 
     if (this.runAgain) {
       this.runAgain = false;
       this.send();
     } else if (allSent) {
-      this.delayed.set(false);
+      this.failedAt.set(null);
     } else {
       this.scheduleRetry();
     }
   }
 
   private scheduleRetry(): void {
-    this.delayed.set(true);
+    this.failedAt.set(new Date());
     clearTimeout(this.timer);
     const delay = RETRY_DELAYS[Math.min(this.retries++, RETRY_DELAYS.length - 1)];
     this.timer = setTimeout(() => this.send(), delay);
@@ -158,7 +193,7 @@ export class SyncService {
     for (const listId of draftListIds()) {
       const draft = readDraft(listId);
       if (!draft || this.isOpen(listId)) continue;
-      if (this.rejected.get(listId) === draft) continue;
+      if (this.rejected().get(listId) === draft) continue;
       if (!(await this.sendDraft(listId, draft))) allSent = false;
     }
     return allSent;
@@ -200,7 +235,7 @@ export class SyncService {
         return true;
       }
       if (status === 400) {
-        this.rejected.set(listId, draft);
+        this.reject(listId);
         return true;
       }
       return false;

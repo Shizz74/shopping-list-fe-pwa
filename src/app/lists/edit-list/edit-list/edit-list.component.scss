@@ -1,95 +1,143 @@
-.category_name {
-    margin: 0;
-    padding: 15px 10px 5px;
-    color: darkgrey;
-    font-size: 14px;
-    text-align: start;
+:host {
+  display: flex;
+  height: 100%;
 }
 
-.add_icon {
-    color: var(--accept-color);
+.screen {
+  flex: 1;
+  min-width: 0;
 }
 
-.already_bought {
-    background: none;
-    color: var(--fonts-color);
+app-add-products {
+  flex: 1;
+  min-width: 0;
 }
 
-.bought {
-    background: black;
-    color: white;
-}
+.title {
+  flex: 1;
+  min-width: 0;
 
-// Stays right below .table_header, which is 67px high
-.progress,
-.new_product {
-    position: sticky;
-    top: 67px;
-    z-index: 2;
-    background: var(--bg-color);
+  h1 {
+    overflow: hidden;
+    font-size: 23px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 20px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.track {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--field);
+}
+
+.bar {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--ok);
+  transition: width 0.3s;
+}
+
+.group {
+  margin-bottom: 8px;
+}
+
+.buy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 54px;
+  height: 56px;
+
+  span {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 5px 10px;
-    font-size: 14px;
-    white-space: nowrap;
-}
-
-.progress_track {
-    flex: 1;
-    height: 8px;
-    overflow: hidden;
-    border-radius: 4px;
-    background: var(--bg-color-lighter);
-}
-
-.progress_bar {
-    height: 100%;
-    background: var(--accept-color);
-    transition: width 0.3s;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #2c4a37;
+    color: #7be495;
+  }
 }
 
 .bought_header {
+  display: flex;
+  justify-content: space-between;
+
+  button {
     display: flex;
     align-items: center;
-    margin-top: 25px;
-    padding: 5px 10px 5px 0;
-    border-top: 1px solid var(--fonts-color);
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .clear {
+    color: var(--accent-text);
+  }
+
+  .closed {
+    transform: rotate(-90deg);
+  }
 }
 
-.bought_toggle {
-    flex: 1;
-    padding: 15px 10px;
-    border: none;
-    background: none;
-    color: var(--fonts-color);
-    font: inherit;
-    text-align: start;
-    cursor: pointer;
+.bought {
+  width: 100%;
+  padding-right: 16px;
+  color: #b5afc4;
+
+  svg {
+    margin-left: 12px;
+    color: var(--ok);
+  }
+
+  .row_name {
+    min-height: 0;
+  }
 }
 
-.new_product {
-    padding-bottom: 10px;
-
-    button {
-        width: 100%;
-    }
+.deleted {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 40px;
+  padding: 24px;
+  text-align: center;
 }
 
-.table_column.remove_product {
-    background-color: var(--decline-color);
-    color: var(--fonts-color);
-    border-top: 1px solid #ffffff29;
+@media (min-width: 1000px) {
+  .screen {
+    padding: 8px 12px 0;
+  }
 
-    &:disabled {
-        background-color: transparent;
-        cursor: default;
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-left: 16px;
+    padding-right: 12px;
+  }
 
-        svg {
-            opacity: 0.25;
-        }
-    }
+  app-add-products {
+    flex: none;
+    width: clamp(330px, 32vw, 404px);
+    border-left: 1px solid var(--line);
+  }
 }

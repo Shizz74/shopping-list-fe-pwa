@@ -1,0 +1,50 @@
+h2 {
+  flex: 1;
+  min-width: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+section {
+  margin-bottom: 12px;
+}
+
+.jumps {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 12px 10px;
+  scrollbar-width: none;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 22px;
+    background: var(--field);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #6b667a;
+  }
+}
+
+@media (min-width: 1000px) {
+  .footer {
+    order: 1;
+    padding-top: 0;
+  }
+
+  .scroll {
+    order: 2;
+  }
+}

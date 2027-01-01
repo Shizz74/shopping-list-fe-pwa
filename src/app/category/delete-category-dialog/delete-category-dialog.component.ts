@@ -24,7 +24,6 @@ import { CategoryDialogComponent } from '../category-dialog/category-dialog.comp
 @Component({
   selector: 'app-delete-category-dialog',
   templateUrl: './delete-category-dialog.component.html',
-  styleUrls: ['./delete-category-dialog.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, ModalComponent],
 })
@@ -34,7 +33,7 @@ export class DeleteCategoryDialogComponent {
   private outbox = inject(OutboxService);
   private dialog = inject(MatDialog);
   private dialogRef =
-    inject<MatDialogRef<DeleteCategoryDialogComponent>>(MatDialogRef);
+    inject<MatDialogRef<DeleteCategoryDialogComponent, boolean>>(MatDialogRef);
 
   category = inject<Pick<Category, '_id' | 'name'>>(MAT_DIALOG_DATA);
   busy = signal<boolean>(false);
@@ -86,6 +85,7 @@ export class DeleteCategoryDialogComponent {
     this.dialog
       .open<CategoryDialogComponent, void, Category>(CategoryDialogComponent, {
         width: '400px',
+        panelClass: 'form_dialog',
       })
       .afterClosed()
       .subscribe((category) => {
@@ -107,7 +107,7 @@ export class DeleteCategoryDialogComponent {
     this.categoryService
       .deleteCategory(this.category._id, this.target())
       .subscribe({
-        next: () => this.dialogRef.close(),
+        next: () => this.dialogRef.close(true),
         error: (error) => {
           this.busy.set(false);
           this.error.set(this.message(error));

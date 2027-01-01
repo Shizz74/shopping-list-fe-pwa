@@ -1,11 +1,10 @@
 <app-modal #modal heading="Nowa kategoria" [busy]="saving()">
   @if (error()) {
-    <div class="alert alert-danger" role="alert">{{ error() }}</div>
+    <p class="alert" role="alert">{{ error() }}</p>
   }
   <app-category-form
-    [saving]="saving()"
     submitLabel="Dodaj"
-    cancelLabel="Anuluj"
+    [saving]="saving()"
     (submitted)="save($event)"
     (cancelled)="modal.close()"
   />

@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 
 import { Category, CategoryFormValue } from '../interface/category';
@@ -9,10 +9,9 @@ import { Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import {
   addMissing,
-  cacheThenFetch,
   fetchToCache,
-  readCache,
   updateCache,
+  watchCache,
 } from '../offline/local-cache';
 import { newObjectId, OutboxService } from '../offline/outbox.service';
 
@@ -28,13 +27,6 @@ export class CategoryService {
 
   private request = this.http.get<Category[]>(env.apiUrl + '/category');
 
-  /** The copy from the device first, then categories from the server. */
-  getAllCategories(): Observable<Category[]> {
-    return cacheThenFetch('categories', this.request).pipe(
-      map((categories) => addMissing(categories, this.outbox.categories())),
-    );
-  }
-
   /** Only from the server; fails without internet. */
   fetchCategories(): Observable<Category[]> {
     return fetchToCache('categories', this.request).pipe(
@@ -42,20 +34,20 @@ export class CategoryService {
     );
   }
 
-  /** Only the copy from the device; null when there is none. */
-  storedCategories(): Category[] | null {
+  /** The copy from the device, always current; null when there is none. */
+  readonly categories = computed<Category[] | null>(() => {
     const added = this.outbox.categories();
-    const categories = readCache<Category>('categories');
+    const categories = watchCache<Category>('categories');
     return categories || added.length
       ? addMissing(categories ?? [], added)
       : null;
-  }
+  });
 
   /** Without internet the category waits on the device and is sent later. */
   saveCategory({ name, color }: CategoryFormValue): Observable<Category> {
     const item: Category = { _id: newObjectId(), name, color };
     return this.outbox.create({ kind: 'category', item }, this.send(item), () => {
-      const others = (this.storedCategories() ?? []).filter(
+      const others = (this.categories() ?? []).filter(
         ({ _id }) => _id !== item._id,
       );
       if (others.some((other) => other.name === name)) return 'category_exist';

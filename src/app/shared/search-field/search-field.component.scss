@@ -1,0 +1,30 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding-left: 14px;
+  border-radius: 16px;
+  background: var(--field);
+  color: var(--muted);
+
+  &:focus-within {
+    outline: 2px solid var(--accent-text);
+  }
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 14px 0 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--text);
+
+  &::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+}

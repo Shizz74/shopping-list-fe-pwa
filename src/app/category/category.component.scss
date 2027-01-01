@@ -1,0 +1,39 @@
+app-strip {
+  width: 14px;
+}
+
+h2 {
+  flex: 1;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.all {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 8px;
+  padding: 0 16px;
+  border-radius: 14px;
+  font-weight: 600;
+  text-align: start;
+}
+
+.picked {
+  background: #47425a;
+}
+
+@media (min-width: 1000px) {
+  app-strip {
+    width: 8px;
+  }
+
+  .row,
+  .row_name {
+    min-height: 48px;
+    font-size: 17px;
+  }
+
+  .icon_btn {
+    width: 36px;
+  }
+}

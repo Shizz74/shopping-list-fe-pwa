@@ -1,0 +1,34 @@
+@if (!editing()) {
+  <header class="only_phone">
+    <div class="screen_header">
+      <h1>Katalog</h1>
+      <a
+        class="icon_btn accent"
+        [attr.aria-label]="view() === 'products' ? 'Nowy produkt' : 'Nowa kategoria'"
+        [routerLink]="view() === 'products' ? '/nowy-produkt' : '/nowa-kategoria'"
+      >
+        <svg lucidePlus size="24"></svg>
+      </a>
+    </div>
+    <nav class="segments" aria-label="Katalog">
+      <a routerLink="/produkty" routerLinkActive="active" replaceUrl>Produkty</a>
+      <a routerLink="/kategorie" routerLinkActive="active" replaceUrl>Kategorie</a>
+    </nav>
+  </header>
+}
+@if (wide() || view() === "categories") {
+  <app-category [class.less_important]="editing()" [(picked)]="pickedCategory" />
+}
+@if (wide() || view() === "products") {
+  <app-product [categoryId]="wide() ? pickedCategory() : ''" />
+}
+@if (editing()) {
+  <!-- Another product or category needs a fresh form -->
+  @for (id of [id()]; track id) {
+    @if (view() === "product") {
+      <app-product-page class="form" [id]="id" [categoryId]="pickedCategory()" />
+    } @else {
+      <app-category-page class="form" [id]="id" />
+    }
+  }
+}

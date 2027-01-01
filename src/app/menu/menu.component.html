@@ -1,26 +1,10 @@
-<nav class="main-nav flex-center">
-  <ul class="flex-center">
-    <li>
-      <a class="flex-center menu" (click)="setActive('list')" routerLink="/listy">
-        <svg lucideShoppingCart size="32" [class.active]="activeElement === 'list'"></svg>
-      </a>
-    </li>
-    <li>
-      <a class="flex-center menu" (click)="setActive('products')" routerLink="/produkty">
-        <svg lucideShoppingBasket size="32" [class.active]="activeElement === 'products'"></svg>
-      </a>
-    </li>
-    <li>
-      <a class="flex-center menu" (click)="setActive('category')" routerLink="/kategorie">
-        <svg lucideLayoutGrid size="32" [class.active]="activeElement === 'category'"></svg>
-      </a>
-    </li>
-    @if (addItemUrl !== '') {
-      <li>
-        <a class="flex-center" routerLink="{{ addItemUrl }}" >
-          <svg lucideCirclePlus size="32"></svg>
-        </a>
-      </li>
-    }
-  </ul>
+<nav aria-label="Menu">
+  <a class="only_phone" routerLink="/listy" [class.active]="!inCatalog()">
+    <svg lucideList size="24"></svg>
+    Listy
+  </a>
+  <a routerLink="/produkty" [class.active]="inCatalog()">
+    <svg lucideLayoutGrid size="24"></svg>
+    Katalog
+  </a>
 </nav>

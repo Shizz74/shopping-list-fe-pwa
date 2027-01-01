@@ -1,9 +1,16 @@
 .amount {
-  font-size: 12px;
-  color: darkgrey;
+  flex: none;
+  min-width: 46px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
 }
 
-.bought {
-  background: black;
-  color: white;
+.none {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.icon_btn {
+  width: 42px;
 }

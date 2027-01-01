@@ -3,15 +3,15 @@
   @if (showClose()) {
     <button
       type="button"
-      class="close"
+      class="icon_btn"
       aria-label="Zamknij"
       [disabled]="busy()"
       (click)="close()"
     >
-      <svg lucideX size="30"></svg>
+      <svg lucideX size="24"></svg>
     </button>
   }
 </header>
-<div class="table_container content">
+<div class="content">
   <ng-content />
 </div>

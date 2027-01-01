@@ -1,8 +1,8 @@
 {
   "name": "Szoping",
   "short_name": "Szoping",
-  "theme_color": "#1976d2",
-  "background_color": "#fafafa",
+  "theme_color": "#24222d",
+  "background_color": "#24222d",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",

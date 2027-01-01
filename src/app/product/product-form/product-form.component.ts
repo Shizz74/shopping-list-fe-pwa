@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -15,7 +16,6 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { MatRadioModule } from '@angular/material/radio';
 import { CategoryService } from 'src/core/_service/category.service';
 import { Category } from 'src/core/interface/category';
 import { ProductFormValue } from 'src/core/interface/product';
@@ -25,14 +25,13 @@ import { CategoryDialogComponent } from '../../category/category-dialog/category
 @Component({
   selector: 'app-product-form',
   templateUrl: './product-form.component.html',
-  styleUrls: ['./product-form.component.scss'],
+  styleUrls: ['../../shared/style/form.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, MatRadioModule],
+  imports: [ReactiveFormsModule],
 })
 export class ProductFormComponent {
   value = input<Partial<ProductFormValue>>();
   submitLabel = input<string>('Zapisz');
-  cancelLabel = input<string>('Wróć bez zapisywania');
   saving = input<boolean>(false);
   submitted = output<ProductFormValue>();
   cancelled = output<void>();
@@ -40,7 +39,12 @@ export class ProductFormComponent {
   private dialog = inject(MatDialog);
   private categoryService = inject(CategoryService);
   /** The copy from the device until the server answers */
-  categories = signal<Category[] | null>(this.categoryService.storedCategories());
+  categories = signal<Category[] | null>(this.categoryService.categories());
+  sortedCategories = computed<Category[]>(() =>
+    [...(this.categories() ?? [])].sort((a, b) =>
+      a.name.localeCompare(b.name, 'pl'),
+    ),
+  );
   /** The copy may lack new categories, so it can't tell which were deleted. */
   private categoriesCurrent = false;
 
@@ -95,6 +99,7 @@ export class ProductFormComponent {
     this.dialog
       .open<CategoryDialogComponent, void, Category>(CategoryDialogComponent, {
         width: '400px',
+        panelClass: 'form_dialog',
       })
       .afterClosed()
       .subscribe((category) => {
@@ -105,9 +110,5 @@ export class ProductFormComponent {
         ]);
         this.form.controls.categoryId.setValue(category._id);
       });
-  }
-
-  reset(): void {
-    this.form.reset();
   }
 }

@@ -1,5 +1,23 @@
-@if (!screenHidden()) {
-  <router-outlet></router-outlet>
+<div class="columns">
+  @if (wide()) {
+    <aside>
+      <!-- Loaded only on a computer, so it doesn't slow down the phone -->
+      @defer (on immediate) {
+        <app-list-tiles />
+      } @placeholder {
+        <div class="tiles"></div>
+      }
+      <app-menu />
+      <app-sync-bar />
+    </aside>
+  }
+  <div class="current">
+    @if (!screenHidden()) {
+      <router-outlet></router-outlet>
+    }
+  </div>
+</div>
+@if (!wide()) {
+  <app-sync-bar />
+  <app-menu />
 }
-<app-sync-bar />
-<app-menu></app-menu>

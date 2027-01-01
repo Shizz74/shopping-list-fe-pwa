@@ -5,7 +5,6 @@ import {
   effect,
   ElementRef,
   inject,
-  input,
   NgZone,
   signal,
 } from '@angular/core';
@@ -36,9 +35,6 @@ const DOUBLE_TAP_DISTANCE = 50;
   host: { popover: 'manual', '(click)': 'onTap($event)' },
 })
 export class ScreenGuardComponent {
-  /** Off while the user picks products from the catalog. */
-  enabled = input<boolean>(true);
-
   private dialog = inject(MatDialog);
   private screen = new ScreenAwake();
   private dimmed = signal<boolean>(false);
@@ -80,7 +76,7 @@ export class ScreenGuardComponent {
   }
 
   dim(): void {
-    if (!this.enabled() || this.dialog.openDialogs.length) return;
+    if (this.dialog.openDialogs.length) return;
     clearTimeout(this.dimTimer);
     this.lastTap = undefined;
     this.dimmed.set(true);

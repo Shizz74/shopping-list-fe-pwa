@@ -1,9 +1,54 @@
-@if (items(); as items) {
-  <app-item-table
-    [items]="items"
-    (open)="open($event)"
-    (remove)="remove($event)"
-  />
-} @else if (failed()) {
-  <app-load-error />
-}
+<div class="screen">
+  <header class="screen_header only_wide">
+    <h2>Kategorie</h2>
+    <a class="icon_btn accent" aria-label="Nowa kategoria" routerLink="/nowa-kategoria">
+      <svg lucidePlus size="22"></svg>
+    </a>
+  </header>
+  <div class="scroll">
+    @if (failed() && !categories().length) {
+      <app-load-error />
+    }
+    <button
+      type="button"
+      class="all only_wide"
+      [class.picked]="!picked()"
+      (click)="picked.set('')"
+    >
+      Wszystkie produkty
+    </button>
+    <div class="card">
+      @for (category of categories(); track category._id) {
+        <div class="row" [class.picked]="picked() === category._id">
+          <app-strip [color]="category.color" />
+          <button type="button" class="row_name" (click)="open(category)">
+            {{ category.name }}
+            @if (category.waiting) {
+              <span class="note">czeka na wysłanie</span>
+            }
+          </button>
+          <span class="row_info">
+            <span class="only_phone">produkty: </span>{{ category.count }}
+          </span>
+          @if (!category.waiting) {
+            <a
+              class="icon_btn quiet only_wide"
+              [attr.aria-label]="'Edytuj kategorię ' + category.name"
+              [routerLink]="['/kategoria-edycja', category._id]"
+            >
+              <svg lucidePencil size="18"></svg>
+            </a>
+          }
+          <button
+            type="button"
+            class="icon_btn quiet"
+            [attr.aria-label]="'Usuń kategorię ' + category.name"
+            (click)="remove(category)"
+          >
+            <svg lucideTrash2 size="20"></svg>
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</div>

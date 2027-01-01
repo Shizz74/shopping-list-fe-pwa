@@ -1,16 +1,13 @@
 <app-modal #modal [heading]="heading" [busy]="busy() && !!existing()">
   @if (failed()) {
-    <div class="alert alert-danger" role="alert">
+    <p class="alert" role="alert">
       Nie udało się sprawdzić danych. Połącz się z internetem.
-    </div>
-    <div class="buttons">
-      <button type="button" class="btn btn--accept" (click)="load()">
-        Spróbuj ponownie
-      </button>
-    </div>
+    </p>
+    <button type="button" class="btn" (click)="load()">Spróbuj ponownie</button>
   }
   <p>
-    {{ texts.added }} <strong>{{ entry.item.name }}</strong> czeka w telefonie.
+    {{ texts.added }} <strong>{{ entry.item.name }}</strong> czeka na tym
+    urządzeniu.
     @if (isOther) {
       Serwer nie przyjął tych danych. Zmień nazwę i spróbuj ponownie.
     }
@@ -27,50 +24,50 @@
     <p>
       W bazie: <strong>{{ product.name }}</strong
       >, {{ product.categoryId?.name ?? "bez kategorii" }},
-      {{ product.unit | unitShort }}
+      {{ shortUnit(product.unit) }}
     </p>
   }
   @if (!isColor && !isOther) {
-    <div class="buttons">
-      <button
-        type="button"
-        class="btn btn--accept"
-        [disabled]="busy() || !existing()"
-        (click)="useExisting()"
-      >
-        {{ texts.use }}
-      </button>
-    </div>
+    <button
+      type="button"
+      class="btn main"
+      [disabled]="busy() || !existing()"
+      (click)="useExisting()"
+    >
+      {{ texts.use }}
+    </button>
   }
-  <form (submit)="$event.preventDefault(); save()">
-    <div class="form-group">
-      @if (isColor) {
-        <label for="conflict-color">Wybierz inny kolor</label>
-        <input
-          type="color"
-          id="conflict-color"
-          [value]="color()"
-          (input)="color.set($any($event.target).value)"
-        />
-      } @else {
-        <label for="conflict-name">
-          {{ isOther ? "Nazwa" : "albo zapisz pod inną nazwą" }}
-        </label>
-        <input
-          type="text"
-          id="conflict-name"
-          [value]="name()"
-          (input)="name.set($any($event.target).value)"
-        />
-      }
-    </div>
-    <div class="button-section">
-      <button type="button" class="btn btn--decline" (click)="modal.close()">
-        Później
-      </button>
-      <button type="submit" class="btn btn--accept" [disabled]="!canSave()">
-        Zapisz
-      </button>
-    </div>
+  <form class="field" (submit)="$event.preventDefault(); save()">
+    @if (isColor) {
+      <label for="conflict-color">Wybierz inny kolor</label>
+      <input
+        type="color"
+        id="conflict-color"
+        class="input"
+        [value]="color()"
+        (input)="color.set($any($event.target).value)"
+      />
+    } @else {
+      <label for="conflict-name">
+        {{ isOther ? "Nazwa" : "Albo zapisz pod inną nazwą" }}
+      </label>
+      <input
+        type="text"
+        id="conflict-name"
+        class="input"
+        autocomplete="off"
+        [value]="name()"
+        (input)="name.set($any($event.target).value)"
+      />
+    }
+    <button type="submit" class="btn" [disabled]="!canSave()">
+      {{ isColor ? "Zapisz kolor" : "Zapisz nazwę" }}
+    </button>
   </form>
+  <div class="buttons">
+    <button type="button" class="btn plain" [disabled]="busy()" (click)="discard()">
+      Nie dodawaj
+    </button>
+    <button type="button" class="btn plain" (click)="modal.close()">Później</button>
+  </div>
 </app-modal>

@@ -18,7 +18,6 @@ import { ModalComponent } from '../modal/modal.component';
 @Component({
   selector: 'app-confirm-dialog',
   templateUrl: './confirm-dialog.component.html',
-  styleUrls: ['./confirm-dialog.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ModalComponent],
 })

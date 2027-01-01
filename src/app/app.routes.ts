@@ -10,13 +10,6 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'nowa-lista',
-    loadComponent: () =>
-      import('./lists/add-list/add-list/add-list.component').then(
-        (m) => m.AddListComponent,
-      ),
-  },
-  {
     path: 'lista-edycja/:id',
     loadComponent: () =>
       import('./lists/edit-list/edit-list/edit-list.component').then(
@@ -24,45 +17,27 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'kategorie',
+    path: 'do-wyslania',
     loadComponent: () =>
-      import('./category/category.component').then(
-        (m) => m.CategoryComponent,
+      import('./pending/pending.component').then(
+        (m) => m.PendingComponent,
       ),
   },
   {
-    path: 'nowa-kategoria',
+    // One component for all of them: on a computer they are side by side
+    path: '',
     loadComponent: () =>
-      import('./category/add-category/add-category.component').then(
-        (m) => m.AddCategoryComponent,
+      import('./catalog/catalog.component').then(
+        (m) => m.CatalogComponent,
       ),
+    children: [
+      { path: 'produkty', children: [], data: { view: 'products' } },
+      { path: 'nowy-produkt', children: [], data: { view: 'product' } },
+      { path: 'produkt-edycja/:id', children: [], data: { view: 'product' } },
+      { path: 'kategorie', children: [], data: { view: 'categories' } },
+      { path: 'nowa-kategoria', children: [], data: { view: 'category' } },
+      { path: 'kategoria-edycja/:id', children: [], data: { view: 'category' } },
+    ],
   },
-  {
-    path: 'kategoria-edycja/:id',
-    loadComponent: () =>
-      import('./category/edit-category/edit-category.component').then(
-        (m) => m.EditCategoryComponent,
-      ),
-  },
-  {
-    path: 'produkty',
-    loadComponent: () =>
-      import('./product/product.component').then(
-        (m) => m.ProductComponent,
-      ),
-  },
-  {
-    path: 'nowy-produkt',
-    loadComponent: () =>
-      import('./product/add-product/add-product.component').then(
-        (m) => m.AddProductComponent,
-      ),
-  },
-  {
-    path: 'produkt-edycja/:id',
-    loadComponent: () =>
-      import('./product/edit-product/edit-product.component').then(
-        (m) => m.EditProductComponent,
-      ),
-  },
+  { path: '**', redirectTo: '/listy' },
 ];

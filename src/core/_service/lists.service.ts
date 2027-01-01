@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 
 import { List, ListChanges } from '../interface/list'
 import { env } from '../../environments/environment'
@@ -7,10 +7,9 @@ import { defer, Observable } from 'rxjs';
 import { finalize, map, shareReplay, tap } from 'rxjs/operators';
 import {
   addMissing,
-  cacheThenFetch,
   fetchToCache,
-  readCache,
   updateCache,
+  watchCache,
 } from '../offline/local-cache';
 import { newObjectId, OutboxService } from '../offline/outbox.service';
 import { Product } from '../interface/product';
@@ -35,12 +34,12 @@ export class ListsService {
 
   private request = this.http.get<List[]>(env.apiUrl + '/lists');
 
-  /** The copy from the device first, then lists from the server. */
-  getAllLists(): Observable<List[]> {
-    return cacheThenFetch('lists', this.request).pipe(
-      map((lists) => addMissing(lists, this.outbox.lists())),
-    );
-  }
+  /** The copy from the device, always current; null when there is none. */
+  readonly lists = computed<List[] | null>(() => {
+    const added = this.outbox.lists();
+    const lists = watchCache<List>('lists');
+    return lists || added.length ? addMissing(lists ?? [], added) : null;
+  });
 
   /** Only from the server; fails without internet. */
   fetchLists(): Observable<List[]> {
@@ -98,7 +97,7 @@ export class ListsService {
   }
 
   private storedLists(): List[] {
-    return addMissing(readCache<List>('lists') ?? [], this.outbox.lists());
+    return this.lists() ?? [];
   }
 
   editList(_id: string, body: List){

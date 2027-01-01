@@ -1,34 +1,30 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-} from '@angular/core';
-import {
-  LucideSave,
-  LucideSaveCheck,
-  LucideSaveOff,
-  LucideSavePlus,
+  LucideCheck,
+  LucideLoaderCircle,
+  LucideMonitor,
+  LucideSmartphone,
 } from '@lucide/angular';
 import { SaveStatus } from 'src/core/interface/save-status';
+import { isWide } from 'src/core/wide-screen';
 
-/** Save button which shows for a moment whether the save succeeded. */
+/** Tells whether the changes are on the server or only on this device. */
 @Component({
   selector: 'app-save-status',
   templateUrl: './save-status.component.html',
   styleUrls: ['./save-status.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideSave, LucideSaveCheck, LucideSaveOff, LucideSavePlus],
+  imports: [
+    RouterLink,
+    LucideCheck,
+    LucideLoaderCircle,
+    LucideMonitor,
+    LucideSmartphone,
+  ],
+  host: { role: 'status', '[class.saved]': "status() === 'saved'" },
 })
 export class SaveStatusComponent {
   status = input.required<SaveStatus>();
-  unsaved = input<boolean>(false);
-  save = output<void>();
-
-  message = computed(() => {
-    if (this.status() === 'saved') return 'Zapisano';
-    if (this.status() === 'failed') return 'Nie udało się zapisać';
-    return '';
-  });
+  wide = isWide;
 }

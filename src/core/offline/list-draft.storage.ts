@@ -18,8 +18,15 @@ export function draftListIds(): string[] {
   }
 }
 
-/** Number of lists with unsaved changes. */
-export const draftCount = signal<number>(draftListIds().length);
+/** Grows with each change of any draft, so screens know when to read them. */
+export const draftVersion = signal<number>(0);
+
+// Changed in another browser tab.
+window.addEventListener('storage', ({ key: name }) => {
+  if (name === null || name.startsWith(PREFIX)) {
+    draftVersion.update((version) => version + 1);
+  }
+});
 
 export function readDraft(listId: string): string | null {
   try {
@@ -35,7 +42,7 @@ export function writeDraft(listId: string, draft: string | null): void {
     if (draft === null) localStorage.removeItem(key(listId));
     else localStorage.setItem(key(listId), draft);
   } catch {}
-  draftCount.set(draftListIds().length);
+  draftVersion.update((version) => version + 1);
 }
 
 export function parseDraft(draft: string | null): ListChanges {

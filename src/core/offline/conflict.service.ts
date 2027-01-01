@@ -11,7 +11,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { NewItem, OutboxService } from './outbox.service';
 
 /** Forms are left alone, so nothing typed there is lost. */
-const SCREENS_WITHOUT_FORM = /^\/(listy|produkty|kategorie|lista-edycja\/.+)$/;
+const SCREENS_WITHOUT_FORM = /^\/(listy|produkty|kategorie|do-wyslania|lista-edycja\/.+)$/;
 
 /** Asks what to do with new items the server refused, e.g. for a taken name. */
 @Injectable({ providedIn: 'root' })

@@ -1,12 +1,8 @@
-<ngx-spinner type="ball-grid-pulse" size="medium"></ngx-spinner>
-@if (items(); as items) {
-  <app-item-table
-    [items]="items"
-    [trashIcon]="true"
-    [keepOrder]="true"
-    (open)="open($event)"
-    (remove)="remove($event)"
-  />
-} @else if (failed()) {
-  <app-load-error />
+@if (wide()) {
+  <p class="empty">Wybierz listę albo dodaj nową.</p>
+} @else {
+  <div class="screen">
+    <header class="screen_header"><h1>Listy zakupów</h1></header>
+    <app-list-tiles />
+  </div>
 }

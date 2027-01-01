@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  height: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.info {
+  padding: 0 8px 14px;
+  color: #d9d5e3;
+}
+
+.card + .section_title,
+.buttons {
+  margin-top: 12px;
+}
+
+.row {
+  padding: 8px 8px 8px 16px;
+}
+
+.texts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+
+  strong {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  span {
+    font-size: 15px;
+    color: var(--muted);
+  }
+}

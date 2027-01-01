@@ -1,0 +1,110 @@
+<div class="screen">
+  <header class="screen_header with_back">
+    <button type="button" class="icon_btn" aria-label="Wróć" (click)="goBack()">
+      <svg lucideChevronLeft size="24"></svg>
+    </button>
+    <h1>Do wysłania</h1>
+  </header>
+
+  <div class="scroll">
+    <p class="info" role="status">
+      @if (!pending.count()) {
+        Wszystko wysłane.
+      } @else if (online()) {
+        Nic nie przepadło. Te zmiany są zapisane na tym urządzeniu i wyślą się
+        same. Możesz też wysłać je od razu.
+      } @else {
+        Nic nie przepadło. Te zmiany są zapisane na tym urządzeniu i wyślą się
+        same, gdy wróci internet.
+      }
+      @if (pending.count() && online() && failedAt(); as time) {
+        Ostatnia próba: {{ time | date: "HH:mm" }}.
+      }
+    </p>
+
+    @if (pending.conflicts().length) {
+      <h2 class="section_title">Wymaga decyzji</h2>
+      <div class="card">
+        @for (item of pending.conflicts(); track item.id) {
+          <div class="row">
+            <ng-container
+              [ngTemplateOutlet]="texts"
+              [ngTemplateOutletContext]="{ $implicit: item }"
+            />
+            <button type="button" class="btn main" (click)="decide(item)">
+              Zdecyduj
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+    @for (list of pending.refusedLists(); track list.listId) {
+      <h2 class="section_title">Serwer nie przyjął zmian: {{ list.name }}</h2>
+      <div class="card">
+        @for (item of list.changes; track item.id) {
+          <div class="row">
+            <ng-container
+              [ngTemplateOutlet]="texts"
+              [ngTemplateOutletContext]="{ $implicit: item }"
+            />
+          </div>
+        }
+      </div>
+      <div class="buttons">
+        <button type="button" class="btn plain" (click)="cancel(list)">
+          Anuluj zmiany
+        </button>
+        <button type="button" class="btn" (click)="sync.sendRejected(list.listId)">
+          Ponów
+        </button>
+      </div>
+    }
+
+    @if (waiting().length) {
+      <h2 class="section_title">
+        {{ online() ? "Czeka na wysłanie" : "Czeka na internet" }}
+      </h2>
+      <div class="card">
+        @for (item of waiting(); track item.id) {
+          <div class="row">
+            <ng-container
+              [ngTemplateOutlet]="texts"
+              [ngTemplateOutletContext]="{ $implicit: item }"
+            />
+            @if (item.newItem) {
+              <button
+                type="button"
+                class="icon_btn quiet"
+                [attr.aria-label]="'Nie dodawaj: ' + item.name"
+                (click)="discard(item)"
+              >
+                <svg lucideTrash2 size="20"></svg>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (waiting().length && online()) {
+    <div class="footer">
+      <button
+        type="button"
+        class="btn main big"
+        [disabled]="sync.sending()"
+        (click)="sync.sendNow()"
+      >
+        {{ sync.sending() ? "Wysyłam…" : "Wyślij teraz" }}
+      </button>
+    </div>
+  }
+</div>
+
+<ng-template #texts let-item>
+  <div class="texts">
+    <strong>{{ item.name }}</strong>
+    <span>{{ item.change }}</span>
+  </div>
+</ng-template>

@@ -1,29 +1,61 @@
-import { concat, defer, EMPTY, Observable, of } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { signal, WritableSignal } from '@angular/core';
+import { defer, Observable, of } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 
 // Copy of the server data kept on the device, so screens work without internet.
-// Storage can be full or blocked; the app then works only online.
+// Storage can be full or blocked; the copy then lasts only until the app is closed.
 
 type CacheKey = 'lists' | 'products' | 'categories';
 
 const storageKey = (key: CacheKey) => `cache-${key}`;
 /** How many times each copy was changed by the user in this session. */
 const changes = new Map<CacheKey, number>();
+/** Copies which didn't fit in the storage. */
+const memory = new Map<CacheKey, unknown[]>();
+/** Grows with each new copy, so screens know when to read it again. */
+const versions: Record<CacheKey, WritableSignal<number>> = {
+  lists: signal<number>(0),
+  products: signal<number>(0),
+  categories: signal<number>(0),
+};
+
+// Changed in another browser tab.
+window.addEventListener('storage', ({ key }) => {
+  for (const name of Object.keys(versions) as CacheKey[]) {
+    if (key === storageKey(name) || key === null) bump(name);
+  }
+});
+
+function bump(key: CacheKey): void {
+  versions[key].update((version) => version + 1);
+}
 
 /** Returns null when nothing is stored yet. */
 export function readCache<T>(key: CacheKey): T[] | null {
   try {
     const items = JSON.parse(localStorage.getItem(storageKey(key)) ?? '');
-    return Array.isArray(items) ? items : null;
-  } catch {
-    return null;
-  }
+    if (Array.isArray(items)) return items;
+  } catch {}
+  return (memory.get(key) as T[] | undefined) ?? null;
+}
+
+/** Like `readCache`, but a computed value using it follows later changes. */
+export function watchCache<T>(key: CacheKey): T[] | null {
+  versions[key]();
+  return readCache<T>(key);
 }
 
 function writeCache<T>(key: CacheKey, items: T[]): void {
   try {
     localStorage.setItem(storageKey(key), JSON.stringify(items));
-  } catch {}
+    memory.delete(key);
+  } catch {
+    memory.set(key, items);
+    try {
+      localStorage.removeItem(storageKey(key)); // the old copy is out of date
+    } catch {}
+  }
+  bump(key);
 }
 
 /** Adds items which are only on the device. */
@@ -60,22 +92,5 @@ export function fetchToCache<T>(
         return of(items);
       }),
     );
-  });
-}
-
-/**
- * Emits the stored copy at once and then the current items from the server.
- * Fails only when there is neither a copy nor a connection.
- */
-export function cacheThenFetch<T>(
-  key: CacheKey,
-  request: Observable<T[]>,
-): Observable<T[]> {
-  return defer(() => {
-    const cached = readCache<T>(key);
-    const current = fetchToCache(key, request);
-    return cached
-      ? concat(of(cached), current.pipe(catchError(() => EMPTY)))
-      : current;
   });
 }

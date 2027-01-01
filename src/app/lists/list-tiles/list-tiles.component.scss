@@ -1,0 +1,108 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  border-radius: 20px;
+  background: var(--panel);
+
+  &:has(.active) {
+    background: #47425a;
+  }
+
+  .icon_btn {
+    margin-right: 6px;
+  }
+}
+
+a {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 18px 6px 18px 18px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+
+.track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #5b556b;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ok);
+  transition: width 0.3s;
+}
+
+.info {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.waiting {
+  font-weight: 600;
+  color: var(--warning-text);
+}
+
+// Below the lists on a phone, close to the thumb
+.new_list {
+  order: 1;
+  padding: 8px 12px 10px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+label {
+  padding-left: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.name {
+  display: flex;
+  gap: 8px;
+}
+
+@media (min-width: 1000px) {
+  .new_list {
+    order: 0;
+    padding: 20px 12px 14px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .name {
+    flex-direction: column;
+  }
+}

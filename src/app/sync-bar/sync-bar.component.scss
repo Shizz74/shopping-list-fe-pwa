@@ -1,23 +1,17 @@
 .bar {
-  position: absolute;
-  z-index: 1; // over the shadow of the menu
-  bottom: 50px; // height of the menu
-  left: 50%;
-  transform: translateX(-50%);
-  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
-  max-width: 500px;
-  height: 28px;
-  padding: 0 10px;
-  border: none;
-  background: #ffb300; // used nowhere else, so it stands out
+  min-height: 46px;
+  padding: 4px 12px;
+  background: var(--warning);
   color: #1f1d26;
-  font: 500 15px / 28px Roboto, "Helvetica Neue", sans-serif;
-  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .conflict {
-  background: var(--active-color);
-  color: var(--fonts-color);
-  cursor: pointer;
+  background: var(--accent-text);
 }
