@@ -23,10 +23,10 @@ export class EditCategoryComponent implements OnInit {
   private id: string = inject(ActivatedRoute).snapshot.params['id'];
 
   category = signal<CategoryFormValue | undefined>(undefined);
-  error = signal(false);
-  message = signal('');
-  alert = signal(false);
-  saving = signal(false);
+  error = signal<boolean>(false);
+  message = signal<string>('');
+  alert = signal<boolean>(false);
+  saving = signal<boolean>(false);
 
   ngOnInit(): void {
     this.categoryService.getSpecCat(this.id).subscribe({

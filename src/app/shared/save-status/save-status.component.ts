@@ -11,8 +11,7 @@ import {
   LucideSaveOff,
   LucideSavePlus,
 } from '@lucide/angular';
-
-export type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
+import { SaveStatus } from 'src/core/interface/save-status';
 
 /** Save button which shows for a moment whether the save succeeded. */
 @Component({
@@ -24,7 +23,7 @@ export type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
 })
 export class SaveStatusComponent {
   status = input.required<SaveStatus>();
-  unsaved = input(false);
+  unsaved = input<boolean>(false);
   save = output<void>();
 
   message = computed(() => {

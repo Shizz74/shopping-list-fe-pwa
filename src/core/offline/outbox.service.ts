@@ -31,7 +31,7 @@ export function newObjectId(): string {
 /** New categories, products and lists waiting to be sent. */
 @Injectable({ providedIn: 'root' })
 export class OutboxService {
-  private newItems = signal(this.read());
+  private newItems = signal<NewItem[]>(this.read());
 
   readonly items = this.newItems.asReadonly();
   readonly pendingIds = computed(

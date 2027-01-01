@@ -22,7 +22,11 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { of } from 'rxjs';
 import { confirmAction } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { ProductDialogComponent } from '../../../product/product-dialog/product-dialog.component';
-import { Product, ProductFormValue } from 'src/core/interface/product';
+import {
+  Product,
+  ProductFormValue,
+  ProductGroup,
+} from 'src/core/interface/product';
 import { ProductService } from 'src/core/_service/product.service';
 import { ActivatedRoute } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
@@ -32,12 +36,6 @@ import { LoadErrorComponent } from '../../../shared/load-error/load-error.compon
 import { ListEditorStore } from '../list-editor.store';
 import { ProductRowComponent } from '../product-row/product-row.component';
 import { ScreenGuardComponent } from '../screen-guard/screen-guard.component';
-
-interface ProductGroup {
-  id: string;
-  name: string;
-  products: Product[];
-}
 
 @Component({
   selector: 'app-edit-list',
@@ -62,7 +60,7 @@ interface ProductGroup {
 export class EditListComponent implements OnInit {
   store = inject(ListEditorStore);
   products = signal<Product[] | null>(null);
-  productsFailed = signal(false);
+  productsFailed = signal<boolean>(false);
   listOfProducts = this.store.products;
   listOfProductsToBuy = computed(() =>
     this.sortProducts(
@@ -99,8 +97,8 @@ export class EditListComponent implements OnInit {
       amountToBuy: amounts.get(product._id) ?? 0,
     }));
   });
-  boughtOpen = signal(false);
-  searchTerm = signal('');
+  boughtOpen = signal<boolean>(false);
+  searchTerm = signal<string>('');
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
   addModalOpen: boolean = false;

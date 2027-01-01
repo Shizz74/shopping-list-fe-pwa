@@ -26,10 +26,10 @@ export class EditProductComponent implements OnInit {
   private id: string = inject(ActivatedRoute).snapshot.params['id'];
 
   product = signal<ProductFormValue | undefined>(undefined);
-  error = signal(false);
-  message = signal('');
-  alert = signal(false);
-  saving = signal(false);
+  error = signal<boolean>(false);
+  message = signal<string>('');
+  alert = signal<boolean>(false);
+  saving = signal<boolean>(false);
 
   ngOnInit(): void {
     this.productService.getSpecProduct(this.id).subscribe({

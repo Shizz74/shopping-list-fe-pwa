@@ -11,17 +11,9 @@ import {
 } from '@angular/material/dialog';
 import { Observable } from 'rxjs';
 import { filter } from 'rxjs/operators';
+import { ConfirmDialogData } from 'src/core/interface/confirm-dialog';
 import { failureMessage } from 'src/core/offline/failure-message';
 import { ModalComponent } from '../modal/modal.component';
-
-export interface ConfirmDialogData {
-  heading: string;
-  question: string;
-  /** Name of the item the question is about. */
-  name: string;
-  /** Runs after "Tak"; the dialog stays open until it succeeds. */
-  action: () => Observable<unknown>;
-}
 
 @Component({
   selector: 'app-confirm-dialog',
@@ -35,8 +27,8 @@ export class ConfirmDialogComponent {
     inject<MatDialogRef<ConfirmDialogComponent, boolean>>(MatDialogRef);
 
   data = inject<ConfirmDialogData>(MAT_DIALOG_DATA);
-  busy = signal(false);
-  error = signal('');
+  busy = signal<boolean>(false);
+  error = signal<string>('');
 
   confirm() {
     this.busy.set(true);

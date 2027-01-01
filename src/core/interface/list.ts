@@ -14,3 +14,6 @@ export interface ListChanges {
     /** Ids of products removed from the list. */
     remove: string[];
 }
+
+/** What the screen of one list shows. */
+export type LoadState = 'loading' | 'ready' | 'failed' | 'deleted';

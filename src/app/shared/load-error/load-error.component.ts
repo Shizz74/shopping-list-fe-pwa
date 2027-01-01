@@ -14,5 +14,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class LoadErrorComponent {
   /** Leaves space for app-table-header above. */
-  belowHeader = input(false);
+  belowHeader = input<boolean>(false);
 }

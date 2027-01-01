@@ -11,12 +11,10 @@ import { Router } from '@angular/router';
 import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
 import { ListsService } from 'src/core/_service/lists.service';
 import { List } from 'src/core/interface/list';
+import { TableItem } from 'src/core/interface/table-item';
 import { OutboxService } from 'src/core/offline/outbox.service';
 import { confirmAction } from '../shared/confirm-dialog/confirm-dialog.component';
-import {
-  ItemTableComponent,
-  TableItem,
-} from '../shared/item-table/item-table.component';
+import { ItemTableComponent } from '../shared/item-table/item-table.component';
 import { LoadErrorComponent } from '../shared/load-error/load-error.component';
 
 @Component({
@@ -35,7 +33,7 @@ export class ListsComponent implements OnInit {
   /** null until loaded */
   lists = signal<List[] | null>(null);
   /** No data from the server and no copy on the device. */
-  failed = signal(false);
+  failed = signal<boolean>(false);
   /** Newest first */
   items = computed(() => {
     const lists = this.lists();

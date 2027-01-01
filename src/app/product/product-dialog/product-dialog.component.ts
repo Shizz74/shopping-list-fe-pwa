@@ -23,8 +23,8 @@ export class ProductDialogComponent {
     inject<MatDialogRef<ProductDialogComponent, Product>>(MatDialogRef);
 
   initialValue = inject<Partial<ProductFormValue>>(MAT_DIALOG_DATA);
-  saving = signal(false);
-  error = signal('');
+  saving = signal<boolean>(false);
+  error = signal<string>('');
 
   save(product: ProductFormValue) {
     this.saving.set(true);

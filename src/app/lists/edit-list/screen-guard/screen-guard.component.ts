@@ -37,11 +37,11 @@ const DOUBLE_TAP_DISTANCE = 50;
 })
 export class ScreenGuardComponent {
   /** Off while the user picks products from the catalog. */
-  enabled = input(true);
+  enabled = input<boolean>(true);
 
   private dialog = inject(MatDialog);
   private screen = new ScreenAwake();
-  private dimmed = signal(false);
+  private dimmed = signal<boolean>(false);
   private dimTimer?: ReturnType<typeof setTimeout>;
   private sleepTimer?: ReturnType<typeof setTimeout>;
   private lastTap?: MouseEvent;

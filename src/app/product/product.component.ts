@@ -10,12 +10,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { ProductService } from 'src/core/_service/product.service';
 import { Product } from 'src/core/interface/product';
+import { TableItem } from 'src/core/interface/table-item';
 import { OutboxService } from 'src/core/offline/outbox.service';
 import { confirmAction } from '../shared/confirm-dialog/confirm-dialog.component';
-import {
-  ItemTableComponent,
-  TableItem,
-} from '../shared/item-table/item-table.component';
+import { ItemTableComponent } from '../shared/item-table/item-table.component';
 import { SearchfilterPipe } from '../shared/pipe/searchfilter.pipe';
 import { TableHeaderComponent } from '../shared/table-header/table-header.component';
 import { LoadErrorComponent } from '../shared/load-error/load-error.component';
@@ -37,11 +35,11 @@ export class ProductComponent implements OnInit {
   private router = inject(Router);
   private dialog = inject(MatDialog);
 
-  searchTerm = signal('');
+  searchTerm = signal<string>('');
   /** null until loaded */
   products = signal<Product[] | null>(null);
   /** No data from the server and no copy on the device. */
-  failed = signal(false);
+  failed = signal<boolean>(false);
   items = computed(() =>
     this.products()?.map(
       ({ _id, name, categoryId }): TableItem => ({

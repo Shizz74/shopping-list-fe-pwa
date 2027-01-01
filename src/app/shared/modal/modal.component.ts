@@ -21,10 +21,10 @@ export class ModalComponent {
 
   heading = input.required<string>();
   /** Shows the X button; Escape closes the modal too. */
-  showClose = input(true);
-  closeOnBackdrop = input(false);
+  showClose = input<boolean>(true);
+  closeOnBackdrop = input<boolean>(false);
   /** Blocks closing, e.g. while saving. */
-  busy = input(false);
+  busy = input<boolean>(false);
 
   constructor() {
     // Material closes on backdrop and Escape by itself, here inputs decide.

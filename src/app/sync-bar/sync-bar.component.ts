@@ -34,7 +34,7 @@ export class SyncBarComponent {
   private sync = inject(SyncService);
   private conflictService = inject(ConflictService);
 
-  online = signal(navigator.onLine);
+  online = signal<boolean>(navigator.onLine);
   conflicts = this.outbox.conflicts;
   message = computed(() => {
     const count = this.outbox.items().length + draftCount();

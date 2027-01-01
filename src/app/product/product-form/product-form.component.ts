@@ -31,9 +31,9 @@ import { CategoryDialogComponent } from '../../category/category-dialog/category
 })
 export class ProductFormComponent {
   value = input<Partial<ProductFormValue>>();
-  submitLabel = input('Zapisz');
-  cancelLabel = input('Wróć bez zapisywania');
-  saving = input(false);
+  submitLabel = input<string>('Zapisz');
+  cancelLabel = input<string>('Wróć bez zapisywania');
+  saving = input<boolean>(false);
   submitted = output<ProductFormValue>();
   cancelled = output<void>();
 

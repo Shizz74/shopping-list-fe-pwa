@@ -19,7 +19,7 @@ export function draftListIds(): string[] {
 }
 
 /** Number of lists with unsaved changes. */
-export const draftCount = signal(draftListIds().length);
+export const draftCount = signal<number>(draftListIds().length);
 
 export function readDraft(listId: string): string | null {
   try {
