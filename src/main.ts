@@ -2,7 +2,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
-import { provideRouter } from '@angular/router';
+import { PreloadAllModules, provideRouter, withPreloading } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { AppComponent } from './app/app.component';
@@ -12,7 +12,8 @@ import { env } from './environments/environment';
 bootstrapApplication(AppComponent, {
   providers: [
     provideZoneChangeDetection(),
-    provideRouter(routes),
+    // Screens load separately, the rest in the background right after the start
+    provideRouter(routes, withPreloading(PreloadAllModules)),
     provideHttpClient(withXhr(), withInterceptorsFromDi()),
     provideServiceWorker('ngsw-worker.js', {
       enabled: env.production,
