@@ -10,13 +10,14 @@
   height: 28px;
   padding: 0 10px;
   border: none;
-  background: var(--bg-color-lighter);
-  color: var(--fonts-color);
-  font: 14px / 28px Roboto, "Helvetica Neue", sans-serif;
+  background: #ffb300; // used nowhere else, so it stands out
+  color: #1f1d26;
+  font: 500 15px / 28px Roboto, "Helvetica Neue", sans-serif;
   text-align: center;
 }
 
 .conflict {
   background: var(--active-color);
+  color: var(--fonts-color);
   cursor: pointer;
 }
