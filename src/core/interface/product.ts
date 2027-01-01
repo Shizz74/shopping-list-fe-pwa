@@ -10,7 +10,7 @@ export interface Product {
         name: string;
         color: string;
         date: Date;
-    };
+    } | null; // null when its category was deleted
 }
 
 /** What the user fills in; the category is only an id here. */

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 
-import { List } from '../interface/list'
+import { List, ListChanges } from '../interface/list'
 import { env } from '../../environments/environment'
 import { Observable } from 'rxjs';
 import { Product } from '../interface/product';
@@ -37,5 +37,10 @@ export class ListsService {
 
   addProductToList(_id: string, body: Product[]){
     return this.http.put(`${env.apiUrl}/list/add-product/${_id}`, body);
+  }
+
+  /** Saves only the changed products and returns the current list. */
+  patchProducts(_id: string, changes: ListChanges): Observable<List> {
+    return this.http.patch<List>(`${env.apiUrl}/list/${_id}/products`, changes);
   }
 }

@@ -1,0 +1,17 @@
+<div
+  class="table_column"
+  [class.name_column]="showPlus()"
+  [class.bought]="bought()"
+  (click)="nameClick.emit()"
+>
+  <div>
+    <span class="amount"
+      >{{ product().amountToBuy }}{{ product().unit | unitShort }}&nbsp;</span
+    >
+    {{ product().name }}
+  </div>
+  @if (showPlus()) {
+    <img src="assets/icons/plus-64-white.png" alt="" />
+  }
+</div>
+<ng-content />

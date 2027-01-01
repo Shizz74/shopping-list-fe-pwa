@@ -229,6 +229,13 @@ app-modal .mat-mdc-radio-button.mat-accent {
   --mat-radio-unselected-focus-icon-color: var(--fonts-color);
 }
 
+// "Cofnij" after a change on the list, placed above the bottom menu
+.undo_bar.mat-mdc-snack-bar-container {
+  --mat-snack-bar-container-color: var(--bg-color-lighter);
+  --mat-snack-bar-button-color: var(--active-color);
+  margin-bottom: 60px;
+}
+
 // Buttons
 .btn {
   border: none;
