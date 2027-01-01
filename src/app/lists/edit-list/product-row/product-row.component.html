@@ -1,17 +1,30 @@
-<div
-  class="table_column"
-  [class.name_column]="showPlus()"
-  [class.bought]="bought()"
-  (click)="nameClick.emit()"
+<app-strip [color]="product().categoryId?.color" />
+<ng-content select="app-star" />
+<button
+  type="button"
+  class="row_name"
+  [attr.aria-label]="'Dodaj: ' + product().name"
+  (click)="more.emit()"
 >
-  <div>
-    <span class="amount"
-      >{{ product().amountToBuy }}{{ product().unit | unitShort }}&nbsp;</span
-    >
-    {{ product().name }}
-  </div>
-  @if (showPlus()) {
-    <svg lucideCirclePlus size="30"></svg>
+  {{ product().name }}
+  @if (waiting()) {
+    <span class="note">czeka na wysłanie</span>
   }
-</div>
+</button>
+@if (amount()) {
+  <button type="button" class="icon_btn" aria-label="Mniej" (click)="less.emit()">
+    <svg lucideMinus size="20"></svg>
+  </button>
+  <span class="amount">{{ amount() }} {{ unit() }}</span>
+} @else {
+  <span class="amount none">{{ unit() }}</span>
+}
+<button
+  type="button"
+  class="icon_btn accent"
+  aria-label="Więcej"
+  (click)="more.emit()"
+>
+  <svg lucidePlus size="20"></svg>
+</button>
 <ng-content />

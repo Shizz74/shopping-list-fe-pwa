@@ -1,30 +1,31 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   input,
   output,
 } from '@angular/core';
-import { LucideCirclePlus } from '@lucide/angular';
+import { LucideMinus, LucidePlus } from '@lucide/angular';
 import { Product } from 'src/core/interface/product';
-import { UnitShortPipe } from '../../../shared/pipe/unit-short.pipe';
+import { shortUnit } from 'src/core/short-unit';
+import { StripComponent } from '../../../shared/strip/strip.component';
 
-/** One product with its amount. Buttons go between the tags of the component. */
+/** One product with its amount. A star and other buttons go between the tags. */
 @Component({
   selector: 'app-product-row',
   templateUrl: './product-row.component.html',
   styleUrls: ['./product-row.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [UnitShortPipe, LucideCirclePlus],
-  host: {
-    class: 'table_row',
-    '[style.border-left]':
-      "'4px solid ' + (product().categoryId?.color || 'blue')",
-  },
+  imports: [StripComponent, LucideMinus, LucidePlus],
 })
 export class ProductRowComponent {
   product = input.required<Product>();
-  /** Plus with a gradient, showing that the name adds the product. */
-  showPlus = input<boolean>(false);
-  bought = input<boolean>(false);
-  nameClick = output<void>();
+  /** 0 when the product is not on the list; then only its unit is shown. */
+  amount = input.required<number>();
+  /** Not on the server yet. */
+  waiting = input<boolean>(false);
+  more = output<void>();
+  less = output<void>();
+
+  unit = computed<string>(() => shortUnit(this.product().unit));
 }

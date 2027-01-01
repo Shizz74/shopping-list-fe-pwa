@@ -24,7 +24,6 @@ import { SyncService } from 'src/core/offline/sync.service';
 import { applyChanges, diffProducts, hasChanges } from './list-changes';
 
 const AUTOSAVE_DELAY = 3000;
-const RESULT_VISIBLE_TIME = 2000;
 const REQUEST_TIMEOUT = 30000;
 const REFRESH_INTERVAL = 20000;
 /** The last one repeats until the save succeeds. */
@@ -44,18 +43,29 @@ export class ListEditorStore {
 
   readonly products = this.draft.asReadonly();
   readonly loadState = signal<LoadState>('loading');
-  readonly saveStatus = signal<SaveStatus>('idle');
   readonly hasUnsavedChanges = computed(() =>
     hasChanges(diffProducts(this.base(), this.draft())),
   );
+  /** Each change is on the device at once; this tells about the server. */
+  readonly saveStatus = computed<SaveStatus>(() => {
+    const changes = diffProducts(this.base(), this.draft());
+    if (!hasChanges(changes)) return 'saved';
+    const waiting =
+      !this.sync.online() ||
+      this.failed() ||
+      this.isNew() ||
+      !hasChanges(this.outbox.withoutPending(changes));
+    return waiting ? 'waiting' : 'saving';
+  });
 
   private listId = '';
   private saving = false;
+  /** The last attempt to save didn't succeed. */
+  private failed = signal<boolean>(false);
   private closed = false;
   private retries = 0;
   private storedDraft: string | null = null;
   private saveTimer?: ReturnType<typeof setTimeout>;
-  private statusTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
     fromEvent(window, 'online')
@@ -147,9 +157,6 @@ export class ListEditorStore {
   saveNow(): void {
     this.retries = 0;
     this.save();
-    // The save waits for a connection, so the tap needs its own answer.
-    const waits = !navigator.onLine || this.isNew();
-    if (waits && this.hasUnsavedChanges()) this.showStatus('failed');
   }
 
   /** The server doesn't know this list yet; SyncService sends it first. */
@@ -179,7 +186,6 @@ export class ListEditorStore {
 
   private waitForSave(sent: Product[], save: Observable<List>): void {
     this.saving = true;
-    this.showStatus('saving');
     save.pipe(timeout(REQUEST_TIMEOUT)).subscribe({
       next: (list) => {
         this.listsService.storeList(this.listId, list);
@@ -196,7 +202,8 @@ export class ListEditorStore {
     this.storeDraft();
     this.saving = false;
     this.retries = 0;
-    this.showStatus('saved');
+    this.failed.set(false);
+    this.sync.listSaved(true);
     if (this.closed) this.sync.listClosed(this, false);
     else if (this.hasUnsavedChanges()) this.scheduleSave(AUTOSAVE_DELAY);
   }
@@ -208,13 +215,14 @@ export class ListEditorStore {
 
   private onSaveFailed(error: { status?: number; error?: unknown }): void {
     this.saving = false;
-    this.showStatus('failed');
+    this.failed.set(true);
     if (this.closed) return this.sync.listClosed(this, true);
     // Checks the message, as the hosting also answers 404 when it is down.
     if (error.error === 'list_not_found') return this.onDeleted();
     // The server rejected the data, so the same request won't help.
-    if (error.status === 400) return;
+    if (error.status === 400) return this.sync.reject(this.listId);
 
+    this.sync.listSaved(false);
     const delay = RETRY_DELAYS[Math.min(this.retries++, RETRY_DELAYS.length - 1)];
     this.scheduleSave(delay);
   }
@@ -222,17 +230,6 @@ export class ListEditorStore {
   private scheduleSave(delay: number): void {
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.save(), delay);
-  }
-
-  private showStatus(status: SaveStatus): void {
-    clearTimeout(this.statusTimer);
-    this.saveStatus.set(status);
-    if (status === 'saved' || status === 'failed') {
-      this.statusTimer = setTimeout(
-        () => this.saveStatus.set('idle'),
-        RESULT_VISIBLE_TIME,
-      );
-    }
   }
 
   /** Takes changes made by others, keeping the ones not saved here yet. */

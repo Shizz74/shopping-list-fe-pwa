@@ -1,38 +1,37 @@
+import { Location } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
-  effect,
   inject,
-  OnInit,
   signal,
 } from '@angular/core';
-import {
-  LucideCircleCheck,
-  LucideCircleMinus,
-  LucideCirclePlus,
-  LucideLock,
-} from '@lucide/angular';
-import { NgxSpinnerModule } from 'ngx-spinner';
-import { SearchfilterPipe } from '../../../shared/pipe/searchfilter.pipe';
-import { TableHeaderComponent } from '../../../shared/table-header/table-header.component';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { of } from 'rxjs';
-import { confirmAction } from '../../../shared/confirm-dialog/confirm-dialog.component';
-import { ProductDialogComponent } from '../../../product/product-dialog/product-dialog.component';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
-  Product,
-  ProductFormValue,
-  ProductGroup,
-} from 'src/core/interface/product';
-import { ProductService } from 'src/core/_service/product.service';
-import { ActivatedRoute } from '@angular/router';
-import { NgxSpinnerService } from 'ngx-spinner';
-import { SaveStatusComponent } from '../../../shared/save-status/save-status.component';
+  LucideCheck,
+  LucideChevronDown,
+  LucideChevronLeft,
+  LucideLock,
+  LucidePlus,
+} from '@lucide/angular';
+import { of } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { ListsService } from 'src/core/_service/lists.service';
+import { Product } from 'src/core/interface/product';
+import { OutboxService } from 'src/core/offline/outbox.service';
+import { shortUnit } from 'src/core/short-unit';
+import { isWide } from 'src/core/wide-screen';
 import { compareByCategory } from '../../../shared/compare-by-category';
+import { confirmAction } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { groupByCategory } from '../../../shared/group-products';
 import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
+import { SaveStatusComponent } from '../../../shared/save-status/save-status.component';
+import { StripComponent } from '../../../shared/strip/strip.component';
+import { AddProductsComponent } from '../add-products/add-products.component';
 import { ListEditorStore } from '../list-editor.store';
 import { ProductRowComponent } from '../product-row/product-row.component';
 import { ScreenGuardComponent } from '../screen-guard/screen-guard.component';
@@ -43,204 +42,148 @@ import { ScreenGuardComponent } from '../screen-guard/screen-guard.component';
   styleUrls: ['./edit-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgxSpinnerModule,
-    SearchfilterPipe,
-    ProductRowComponent,
-    TableHeaderComponent,
-    SaveStatusComponent,
+    RouterLink,
+    AddProductsComponent,
     LoadErrorComponent,
-    LucideCircleCheck,
-    LucideCircleMinus,
-    LucideCirclePlus,
-    LucideLock,
+    ProductRowComponent,
+    SaveStatusComponent,
     ScreenGuardComponent,
+    StripComponent,
+    LucideCheck,
+    LucideChevronDown,
+    LucideChevronLeft,
+    LucideLock,
+    LucidePlus,
   ],
   providers: [ListEditorStore],
 })
-export class EditListComponent implements OnInit {
+export class EditListComponent {
   store = inject(ListEditorStore);
-  products = signal<Product[] | null>(null);
-  productsFailed = signal<boolean>(false);
-  listOfProducts = this.store.products;
-  listOfProductsToBuy = computed(() =>
-    this.sortProducts(
-      this.listOfProducts().filter((product) => product.active === true),
-    ),
-  );
-  /** Products to buy under their category names, in the same order. */
-  groupsToBuy = computed(() => {
-    const groups = new Map<string, ProductGroup>();
-    for (const product of this.listOfProductsToBuy()) {
-      const id = product.categoryId?._id ?? '';
-      const name = product.categoryId?.name ?? 'Bez kategorii';
-      const group = groups.get(id) ?? { id, name, products: [] };
-      group.products.push(product);
-      groups.set(id, group);
-    }
-    return [...groups.values()];
-  });
-  listOfProductsBought = computed(() =>
-    this.sortProducts(
-      this.listOfProducts().filter((product) => product.active === false),
-    ),
-  );
-  productsToDisplay = computed(() => {
-    const amounts = new Map(
-      this.listOfProductsToBuy().map((product) => [
-        product._id,
-        product.amountToBuy,
-      ]),
-    );
-
-    return (this.products() ?? []).map((product) => ({
-      ...product,
-      amountToBuy: amounts.get(product._id) ?? 0,
-    }));
-  });
-  boughtOpen = signal<boolean>(false);
-  searchTerm = signal<string>('');
+  private listsService = inject(ListsService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private location = inject(Location);
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
-  addModalOpen: boolean = false;
 
-  constructor(
-    private productService: ProductService,
-    private route: ActivatedRoute,
-    private spinner: NgxSpinnerService,
-  ) {
+  wide = isWide;
+  /** Products not on the server yet. */
+  waiting = inject(OutboxService).pendingIds;
+  private id: string = this.route.snapshot.params['id'];
+  private storedName = '';
+  /** Kept also when somebody else has just deleted the list. */
+  name = computed<string>(
+    () =>
+      (this.storedName =
+        this.listsService.storedList(this.id)?.name ?? this.storedName),
+  );
+
+  products = this.store.products;
+  groupsToBuy = computed(() =>
+    groupByCategory(this.products().filter(({ active }) => active)),
+  );
+  bought = computed<Product[]>(() =>
+    this.products()
+      .filter(({ active }) => !active)
+      .sort(compareByCategory),
+  );
+  boughtOpen = signal<boolean>(false);
+  /** Only products to buy; a bought one is added again from zero. */
+  amounts = computed<ReadonlyMap<string, number>>(
+    () =>
+      new Map(
+        this.products()
+          .filter(({ active }) => active)
+          .map(({ _id, amountToBuy }) => [_id, amountToBuy]),
+      ),
+  );
+
+  /** A part of the address, so "back" on the phone returns to the list. */
+  adding = toSignal<boolean, boolean>(
+    this.route.queryParamMap.pipe(map((params) => params.has('dodaj'))),
+    { initialValue: false },
+  );
+  private cameFromList = false;
+
+  constructor() {
+    this.store.load(this.id);
     inject(DestroyRef).onDestroy(() => this.snackBar.dismiss());
+  }
 
-    effect(() => {
-      if (this.store.loadState() === 'loading') {
-        this.spinner.show('main');
-      } else {
-        this.spinner.hide('main');
-      }
+  startAdding(): void {
+    this.cameFromList = true;
+    this.snackBar.dismiss();
+    this.router.navigate([], { queryParams: { dodaj: 1 } });
+  }
+
+  stopAdding(): void {
+    if (this.cameFromList) this.location.back();
+    else this.router.navigate([], { replaceUrl: true });
+  }
+
+  addToList(product: Product): void {
+    this.store.update((products) => {
+      const current = products.find(({ _id }) => _id === product._id);
+      // An already bought product goes back to the list with a fresh amount.
+      const amount = current?.active ? current.amountToBuy : 0;
+      const changed: Product = {
+        ...(current ?? product),
+        amountToBuy: amount + product.amount,
+        active: true,
+      };
+      return current
+        ? products.map((item) => (item === current ? changed : item))
+        : [...products, changed];
     });
   }
 
-  ngOnInit(): void {
-    this.store.load(this.route.snapshot.paramMap.get('id') ?? '');
-    this.getListOfProducts();
-  }
-
-  openProductsModalFn() {
-    this.addModalOpen = !this.addModalOpen;
-  }
-
-  getListOfProducts() {
-    this.spinner.show('add-spinner');
-    if (!this.products()) {
-      this.productService.getAllProducts().subscribe({
-        next: (res) => {
-          this.products.set(this.sortProducts(res));
-          this.spinner.hide('add-spinner');
-        },
-        error: () => {
-          this.productsFailed.set(true);
-          this.spinner.hide('add-spinner');
-        },
-      });
-    }
-  }
-
-  /** Adds a product missing from the catalog and puts it on the list. */
-  openNewProduct() {
-    this.dialog
-      .open<ProductDialogComponent, Partial<ProductFormValue>, Product>(
-        ProductDialogComponent,
-        { data: { name: this.searchTerm().trim() }, width: '400px' },
-      )
-      .afterClosed()
-      .subscribe((product) => {
-        if (!product) return;
-        this.products.update((products) =>
-          this.sortProducts([...(products ?? []), product]),
-        );
-        this.addToList(product);
-        // Shows the new product with its amount, as a confirmation.
-        this.searchTerm.set(product.name);
-      });
-  }
-
-  addToList(product: Product) {
-    this.store.update((products) => {
-      const existingProduct = products.find((item) => item._id === product._id);
-      if (existingProduct) {
-        // An already bought product goes back to the list with a fresh amount.
-        const currentAmount = existingProduct.active
-          ? existingProduct.amountToBuy
-          : 0;
-        return products.map((item) =>
-          item._id === product._id
-            ? {
-                ...item,
-                amountToBuy: currentAmount + product.amount,
-                active: true,
-              }
+  removeFromList(product: Product): void {
+    this.store.update((products) =>
+      products
+        .map((item) =>
+          item._id === product._id && item.active
+            ? { ...item, amountToBuy: item.amountToBuy - product.amount }
             : item,
-        );
-      }
-
-      return [
-        ...products,
-        { ...product, amountToBuy: product.amount, active: true },
-      ];
-    });
-  }
-
-  removeFromList(product: Product) {
-    this.store.update((products) => {
-      const existingProduct = products.find((item) => item._id === product._id);
-      if (!existingProduct?.active) return products;
-
-      const remainingAmount = existingProduct.amountToBuy - product.amount;
-      if (remainingAmount <= 0) {
-        return products.filter((item) => item._id !== product._id);
-      }
-
-      return products.map((item) =>
-        item._id === product._id
-          ? { ...item, amountToBuy: remainingAmount }
-          : item,
-      );
-    });
-
-    // In the catalog one tap brings it back, so "undo" is not needed there.
-    const removed = !this.listOfProducts().some(
-      (item) => item._id === product._id,
+        )
+        .filter(({ amountToBuy }) => amountToBuy > 0),
     );
-    if (removed && !this.addModalOpen) this.offerUndo(product, 'usunięte');
   }
 
-  alreadyBought(product: Product) {
+  toggleBought(product: Product): void {
     this.store.update((products) =>
       products.map((item) =>
         item._id === product._id ? { ...item, active: !item.active } : item,
       ),
     );
-    if (product.active) this.offerUndo(product, 'kupione');
+    if (product.active) this.offerUndo(product);
+    else this.snackBar.dismiss();
   }
 
   /** Removes bought products from this list only, not from the catalog. */
-  clearBought() {
+  clearBought(): void {
     confirmAction(this.dialog, {
-      heading: 'Czyszczenie kupionych',
-      question: 'Czy na pewno chcesz usunąć z listy kupione produkty?',
-      name: `Kupione (${this.listOfProductsBought().length})`,
+      heading: 'Wyczyścić kupione?',
+      name: `Kupione (${this.bought().length})`,
+      question: 'Znikną z tej listy, ale zostaną w katalogu.',
+      yes: 'Wyczyść',
       action: () => {
+        this.snackBar.dismiss();
         this.store.update((products) => products.filter((item) => item.active));
         return of(true);
       },
     }).subscribe(() => this.boughtOpen.set(false));
   }
 
+  amountOf({ amountToBuy, unit }: Product): string {
+    return `${amountToBuy} ${shortUnit(unit)}`;
+  }
+
   /** `product` is the product as it was before the change. */
-  private offerUndo(product: Product, change: string) {
+  private offerUndo(product: Product): void {
     this.snackBar
-      .open(`${product.name} – ${change}`, 'Cofnij', {
+      .open(`${product.name} – kupione`, 'Cofnij', {
         duration: 5000,
-        panelClass: 'undo_bar',
+        panelClass: 'message_bar',
       })
       .onAction()
       .subscribe(() =>
@@ -249,9 +192,5 @@ export class EditListComponent implements OnInit {
           product,
         ]),
       );
-  }
-
-  private sortProducts(products: Product[]): Product[] {
-    return [...products].sort(compareByCategory);
   }
 }
