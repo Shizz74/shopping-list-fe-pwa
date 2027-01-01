@@ -7,6 +7,11 @@
   ></ngx-spinner>
 }
 <app-table-header [(searchTerm)]="searchTerm" [showSearch]="addModalOpen">
+  @if (!addModalOpen) {
+    <button type="button" aria-label="Zablokuj dotyk" (click)="guard.dim()">
+      <svg lucideLock size="30"></svg>
+    </button>
+  }
   <button class="add_btn" (click)="openProductsModalFn()">
     @if (!addModalOpen) {
       <svg lucideCirclePlus size="30" class="add_icon"></svg>
@@ -21,6 +26,7 @@
     (save)="store.saveNow()"
   />
 </app-table-header>
+<app-screen-guard #guard [enabled]="!addModalOpen" />
 
 @if (store.loadState() === "failed") {
   <div class="table_container fixed_header">

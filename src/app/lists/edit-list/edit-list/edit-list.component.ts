@@ -12,6 +12,7 @@ import {
   LucideCircleCheck,
   LucideCircleMinus,
   LucideCirclePlus,
+  LucideLock,
 } from '@lucide/angular';
 import { NgxSpinnerModule } from 'ngx-spinner';
 import { SearchfilterPipe } from '../../../shared/pipe/searchfilter.pipe';
@@ -30,6 +31,7 @@ import { compareByCategory } from '../../../shared/compare-by-category';
 import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 import { ListEditorStore } from '../list-editor.store';
 import { ProductRowComponent } from '../product-row/product-row.component';
+import { ScreenGuardComponent } from '../screen-guard/screen-guard.component';
 
 interface ProductGroup {
   id: string;
@@ -52,6 +54,8 @@ interface ProductGroup {
     LucideCircleCheck,
     LucideCircleMinus,
     LucideCirclePlus,
+    LucideLock,
+    ScreenGuardComponent,
   ],
   providers: [ListEditorStore],
 })
