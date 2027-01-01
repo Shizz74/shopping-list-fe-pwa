@@ -1,69 +1,23 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-} from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
-import { RouterLink } from '@angular/router';
-import {
-  LucideCirclePlus,
-  LucideLayoutGrid,
-  LucideShoppingBasket,
-  LucideShoppingCart,
-} from '@lucide/angular';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { LucideLayoutGrid, LucideList } from '@lucide/angular';
+import { filter, map } from 'rxjs/operators';
+
+/** At the bottom on a phone, below the lists on a computer. */
 @Component({
   selector: 'app-menu',
   templateUrl: './menu.component.html',
   styleUrls: ['./menu.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    RouterLink,
-    LucideCirclePlus,
-    LucideLayoutGrid,
-    LucideShoppingBasket,
-    LucideShoppingCart,
-  ],
+  imports: [RouterLink, LucideLayoutGrid, LucideList],
 })
-export class MenuComponent implements OnInit {
-  activeElement: string;
-  addItemUrl: string;
-
-  constructor(
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-  ) {}
-
-  ngOnInit(): void {
-    this.updateActiveMenu(this.router.url);
-
-    this.router.events.subscribe((event) => {
-      if (event instanceof NavigationEnd) {
-        this.updateActiveMenu(event.urlAfterRedirects);
-      }
-    });
-  }
-
-  setActive(active: string) {
-    this.activeElement = active;
-  }
-
-  private updateActiveMenu(url: string): void {
-    const path = url.split(/[?#]/, 1)[0];
-
-    if (path === '/listy') {
-      this.activeElement = 'list';
-      this.addItemUrl = '/nowa-lista';
-    } else if (path === '/kategorie') {
-      this.activeElement = 'category';
-      this.addItemUrl = '/nowa-kategoria';
-    } else if (path === '/produkty') {
-      this.activeElement = 'products';
-      this.addItemUrl = '/nowy-produkt';
-    } else {
-      this.addItemUrl = '';
-    }
-
-    this.cdr.markForCheck();
-  }
+export class MenuComponent {
+  inCatalog = toSignal<boolean, boolean>(
+    inject(Router).events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(({ urlAfterRedirects }) => /produkt|kategori/.test(urlAfterRedirects)),
+    ),
+    { initialValue: false },
+  );
 }

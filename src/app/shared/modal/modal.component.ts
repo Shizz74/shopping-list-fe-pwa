@@ -20,7 +20,7 @@ export class ModalComponent {
   private dialogRef = inject(MatDialogRef);
 
   heading = input.required<string>();
-  /** Shows the X button; Escape closes the modal too. */
+  /** Shows the X button. */
   showClose = input<boolean>(true);
   closeOnBackdrop = input<boolean>(false);
   /** Blocks closing, e.g. while saving. */
@@ -41,7 +41,7 @@ export class ModalComponent {
       .keydownEvents()
       .pipe(takeUntilDestroyed())
       .subscribe((event) => {
-        if (event.key === 'Escape' && this.showClose()) this.close();
+        if (event.key === 'Escape') this.close();
       });
   }
 

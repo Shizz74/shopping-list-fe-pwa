@@ -1,0 +1,30 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.columns {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: clamp(250px, 23vw, 292px);
+  background: var(--bg-dark);
+}
+
+app-list-tiles,
+.tiles {
+  flex: 1;
+  min-height: 0;
+}
+
+.current {
+  flex: 1;
+  min-width: 0;
+}

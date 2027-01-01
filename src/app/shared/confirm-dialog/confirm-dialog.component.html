@@ -1,25 +1,22 @@
-<app-modal #modal [heading]="data.heading" [busy]="busy()">
+<app-modal #modal [heading]="data.heading" [showClose]="false" [busy]="busy()">
   @if (error()) {
-    <div class="alert alert-danger" role="alert">{{ error() }}</div>
+    <p class="alert" role="alert">{{ error() }}</p>
   }
-  <p>{{ data.question }}</p>
   <strong>{{ data.name }}</strong>
+  @if (data.question) {
+    <p>{{ data.question }}</p>
+  }
   <div class="buttons">
-    <button
-      type="button"
-      class="btn btn--decline"
-      cdkFocusInitial
-      (click)="modal.close()"
-    >
+    <button type="button" class="btn" cdkFocusInitial (click)="modal.close()">
       Nie
     </button>
     <button
       type="button"
-      class="btn btn--accept"
+      class="btn danger"
       [disabled]="busy()"
       (click)="confirm()"
     >
-      Tak
+      {{ data.yes }}
     </button>
   </div>
 </app-modal>

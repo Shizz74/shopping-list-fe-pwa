@@ -3,279 +3,411 @@
 
 // Colors
 :root {
-  --fonts-color: #ffffff;
-  --bg-color: #4e4b5c;
-  --bg-color-lighter: #595669;
-  --active-color: #f75590;
-  --accept-color: #00b700;
-  --decline-color: #fd4343;
+  color-scheme: dark;
+  --bg: #24222d;
+  --bg-dark: #1b1922; // menu and the column with lists
+  --panel: #2f2c3a;
+  --field: #3a3646;
+  --raised: #57516a;
+  --line: #423e4f;
+  --text: #ffffff;
+  --muted: #c4bfd1;
+  --accent: #f75590;
+  --accent-text: #ff8db5;
+  --on-accent: #24101a;
+  --ok: #34c759;
+  --ok-text: #8fdc9f;
+  --warning: #ffb300; // used only for unsent changes, so it stands out
+  --warning-text: #ffc53d;
+  --danger: #ff6b6b;
+  --danger-text: #ff9c9c;
+  --font: Figtree, Roboto, "Helvetica Neue", sans-serif;
 }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-  background: #4e4b5c !important;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
+
 html,
 body {
   height: 100%;
+  overflow: hidden; // only parts of the screen scroll
+  background: var(--bg);
 }
+
 body {
   margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
+  color: var(--text);
+  font: 400 17px / 1.3 var(--font);
+  overscroll-behavior: none;
 }
 
-input:invalid,
-select:invalid {
-  border-color: red;
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
 }
 
-input:valid,
-select:valid {
-  border-color: green;
+button {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
 }
 
-.reset-links {
-  color: black;
+a {
+  color: inherit;
   text-decoration: none;
 }
 
-// Main styles
-
-.table_header {
-  width: 100%;
-  position: absolute;
-  max-width: 800px;
-  margin: 0 auto;
-  margin-left: calc(50% - 408px);
-  display: flex;
-  align-items: center;
-  justify-content: end;
-  gap: 15px;
-  padding: 15px 0;
-  z-index: 3;
-  background: var(--bg-color);
-  top: 0;
-
-  .search_input {
-    padding: 10px;
-    border: 1px solid grey;
-    border-radius: 5px;
-  }
-
-  button {
-    border: none;
-    cursor: pointer;
-    background: rgba(66, 68, 90, 0);
-    max-height: 37px;
-    color: white;
-  }
+strong {
+  font-weight: 700;
 }
 
-.table_container {
-  width: 100%;
-  max-width: 800px;
-  margin: 0 auto;
-  margin-bottom: 80px;
-  color: var(--fonts-color);
-  text-align: end;
+svg {
+  flex: none;
+}
 
-  &.fixed_header {
-    margin-top: 67px;
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+
+// Parts of a screen: header, scrolled content and buttons at the bottom
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.screen_header {
+  display: flex;
+  align-items: center;
+  flex: none;
+  min-height: 64px;
+  padding: 8px 8px 8px 20px;
+
+  &.with_back {
+    padding-left: 4px;
   }
 
   h1 {
-    margin: 10px 0;
-    font-weight: 500;
-  }
-
-  nav {
-    display: flex;
-
-    .nav_header {
-      padding: 10px 10px;
-      width: 100%;
-      border-bottom: 1px solid var(--fonts-color);
-      font-weight: 500;
-      font-size: larger;
-      cursor: pointer;
-
-      &:nth-child(1) {
-        width: 85%;
-      }
-
-      &:nth-child(2) {
-        display: flex;
-        justify-content: center;
-        width: 15%;
-      }
-
-      &:nth-child(3) {
-        display: flex;
-        justify-content: center;
-        width: 15%;
-      }
-    }
-  }
-
-  main {
-    .table_row {
-      display: flex;
-      height: 50px;
-      box-shadow: none;
-      transition: height 0.1s, box-shadow 0.1s;
-
-      button {
-        border: none;
-      }
-
-      .table_column {
-        width: 100%;
-        padding: 10px 10px;
-        display: flex;
-        align-items: center;
-        cursor: pointer;
-
-        &:nth-child(1) {
-          width: 85%;
-        }
-
-        &:nth-child(2) {
-          display: flex;
-          justify-content: center;
-          width: 15%;
-        }
-
-        &:nth-child(3) {
-          display: flex;
-          justify-content: center;
-          width: 15%;
-        }
-
-        img {
-          max-width: 30px;
-        }
-      }
-
-      .name_column {
-        justify-content: space-between;
-        background: linear-gradient(
-          90deg,
-          rgba(23, 109, 113, 0) 0%,
-          rgba(23, 109, 113, 0) 80%,
-          var(--accept-color) 100%
-        );
-      }
-
-      &:hover {
-        height: 55px;
-        box-shadow: 0px 0px 24px 0px rgba(66, 68, 90, 1);
-        position: relative;
-      }
-
-      &:nth-child(even) {
-        background: var(--bg-color-lighter);
-      }
-    }
-  }
-
-  form {
-    display: flex;
-    flex-direction: column;
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      padding: 10px 0;
-    }
-
-    input,
-    select {
-      padding: 10px;
-      border-radius: 5px;
-    }
-
-    mat-radio-group {
-      display: flex;
-      flex-direction: row;
-      justify-content: space-around;
-    }
-
-    .button-section {
-      display: flex;
-      justify-content: end;
-      gap: 10px;
-      padding-top: 20px;
-    }
+    flex: 1;
+    min-width: 0;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
 }
 
-// The Material theme sets these on each radio, so a modal can't just inherit them
-app-modal .mat-mdc-radio-button.mat-accent {
-  --mat-radio-label-text-color: var(--fonts-color);
-  --mat-radio-unselected-icon-color: var(--fonts-color);
-  --mat-radio-unselected-hover-icon-color: var(--fonts-color);
-  --mat-radio-unselected-focus-icon-color: var(--fonts-color);
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 12px 16px;
+  scrollbar-color: var(--raised) transparent;
+  scrollbar-width: thin;
 }
 
-// "Cofnij" after a change on the list, placed above the bottom menu
-.undo_bar.mat-mdc-snack-bar-container {
-  --mat-snack-bar-container-color: var(--bg-color-lighter);
-  --mat-snack-bar-button-color: var(--active-color);
-  margin-bottom: 60px;
+.footer {
+  flex: none;
+  padding: 8px 12px 10px;
+}
 
-  // Not over the bar about unsent changes
-  body:has(app-sync-bar .bar) & {
-    margin-bottom: 86px;
+.empty {
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+// Rows
+
+.card {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.section_title {
+  padding: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  min-height: 58px;
+
+  & + .row,
+  :host + & {
+    border-top: 1px solid var(--line);
   }
+}
+
+// Color of the category on the left edge
+.strip {
+  flex: none;
+  align-self: stretch;
+  width: 8px;
+
+  // Visible also on the dark background
+  &.black {
+    box-shadow: inset 0 0 0 1px #8d879f;
+  }
+}
+
+.row_name {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 4px 4px 4px 12px;
+  font-size: 18px;
+  font-weight: 500;
+  text-align: start;
+  overflow-wrap: break-word;
+
+  app-star + & {
+    padding-left: 2px;
+  }
+}
+
+.note {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--warning-text);
+}
+
+.row_info {
+  flex: none;
+  font-size: 15px;
+  color: var(--muted);
 }
 
 // Buttons
+
+.icon_btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 48px;
+
+  &.accent {
+    color: var(--accent-text);
+  }
+
+  &.quiet {
+    color: #a8a2b6;
+  }
+}
+
 .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 4px 16px;
+  border-radius: 14px;
+  background: var(--raised);
+  font-weight: 700;
+  text-align: center;
+
+  &.main {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  &.danger {
+    background: var(--danger);
+    color: #2a0d0d;
+  }
+
+  &.plain {
+    background: var(--field);
+    font-weight: 600;
+  }
+
+  &.outline {
+    border: 2px solid var(--accent);
+    background: none;
+    font-weight: 600;
+  }
+
+  &.big {
+    width: 100%;
+    min-height: 56px;
+    border-radius: 18px;
+    font-size: 18px;
+  }
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+
+  .btn {
+    flex: 1;
+  }
+}
+
+// Forms
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  > label,
+  > .label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+}
+
+.input {
+  width: 100%;
+  height: 54px;
+  padding: 0 16px;
   border: none;
-  padding: 10px 15px;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: filter 0.5s;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
+  border-radius: 16px;
+  background-color: var(--field);
 
-  img {
-    max-width: 20px;
+  &::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+}
+
+select.input {
+  appearance: none;
+  padding-right: 48px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 16px center;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+
+// A few choices next to each other; links or radio inputs
+.segments {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--field);
+
+  > * {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    height: 44px;
+    border-radius: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
   }
 
-  &--accept {
-    background: var(--accept-color);
+  > .active,
+  > :has(:checked) {
+    background: #5a5469;
+    color: var(--text);
   }
 
-  &--decline {
-    background: var(--decline-color);
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
   }
 
-  &:hover {
-    filter: brightness(0.8);
+  > :has(:focus-visible) {
+    outline: 2px solid var(--accent-text);
   }
 }
 
 // Alerts
 
 .alert {
-  background: white;
-  padding: 20px 10px;
-  margin-top: 10px;
-  border-radius: 5px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--warning-text);
+  color: var(--bg);
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.alert-danger {
-  background: var(--decline-color);
+// Material: dialogs and messages at the bottom
+
+.mat-mdc-dialog-container {
+  --mat-dialog-container-color: var(--panel);
+  --mat-dialog-container-shape: 22px;
+  --form-background: var(--panel);
 }
 
-.alert-success {
-  background: var(--accept-color);
+// Above the big button and the menu
+.message_bar.mat-mdc-snack-bar-container {
+  --mat-snack-bar-container-color: var(--text);
+  --mat-snack-bar-container-shape: 14px;
+  --mat-snack-bar-supporting-text-color: var(--bg);
+  --mat-snack-bar-supporting-text-font: var(--font);
+  --mat-snack-bar-supporting-text-size: 16px;
+  --mat-snack-bar-button-color: #b81652;
+  margin-bottom: 142px;
+
+  button {
+    font: 700 16px var(--font);
+  }
+
+  // Not over the bar about unsent changes
+  body:has(app-sync-bar .bar) & {
+    margin-bottom: 188px;
+  }
 }
 
-@media screen and (max-width: 800px) {
-  .table_header {
-    margin-left: 0;
+@media (max-width: 999.98px) {
+  .only_wide {
+    display: none !important;
+  }
+
+  // Forms take the whole phone, so the keyboard doesn't cover them
+  .form_dialog.cdk-overlay-pane {
+    width: 100vw !important;
+    max-width: none !important;
+    height: 100dvh;
+
+    .mat-mdc-dialog-container {
+      --mat-dialog-container-color: var(--bg);
+      --mat-dialog-container-shape: 0;
+      --form-background: var(--bg);
+    }
+  }
+}
+
+@media (min-width: 1000px) {
+  .only_phone {
+    display: none !important;
+  }
+
+  .message_bar.mat-mdc-snack-bar-container {
+    margin-bottom: 16px !important;
   }
 }

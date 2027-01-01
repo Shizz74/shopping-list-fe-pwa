@@ -1,0 +1,21 @@
+:host {
+  display: block;
+  flex: 1;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 100%;
+}
+
+// Always visible, also when the form is longer than the screen
+.buttons {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: auto;
+  padding: 8px 0 12px;
+  background: var(--form-background, var(--bg));
+}
