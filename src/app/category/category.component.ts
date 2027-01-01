@@ -1,74 +1,78 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { Router } from "@angular/router"
-import { CommonModule } from '@angular/common';
-
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
+import { map } from 'rxjs/operators';
 import { CategoryService } from 'src/core/_service/category.service';
+import { ProductService } from 'src/core/_service/product.service';
 import { Category } from 'src/core/interface/category';
+import { confirmAction } from '../shared/confirm-dialog/confirm-dialog.component';
+import {
+  ItemTableComponent,
+  TableItem,
+} from '../shared/item-table/item-table.component';
+
 @Component({
-    selector: 'app-category',
-    templateUrl: './category.component.html',
-    styleUrls: ['./category.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CommonModule],
+  selector: 'app-category',
+  templateUrl: './category.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ItemTableComponent],
 })
 export class CategoryComponent implements OnInit {
+  private categoryService = inject(CategoryService);
+  private productService = inject(ProductService);
+  private router = inject(Router);
+  private dialog = inject(MatDialog);
 
-  category: Category[];
-  sortDirection = true;
-  closeResult = '';
-  categoryIdToRemove = '';
-  categoryNameToRemove: string;
-  deleteModal = false;
-  searchTerm: string;
-  
-
-  constructor(
-    private catService : CategoryService,
-    private router: Router,
-    private cdr: ChangeDetectorRef
-  ) { }
+  /** null until loaded */
+  categories = signal<Category[] | null>(null);
+  items = computed(() =>
+    this.categories()?.map(
+      ({ _id, name, color }): TableItem => ({ _id, name, color: color ?? null }),
+    ),
+  );
 
   ngOnInit(): void {
-    this.catService.getAllCategories().subscribe(res => {
-      this.category = res;
-      this.cdr.markForCheck();
-    })
+    this.categoryService
+      .getAllCategories()
+      .subscribe((categories) => this.categories.set(categories));
   }
 
-  sortList(cat, sortDirection) {
-    cat.sort((a,b) => {
-      if (sortDirection === true) {
-        return a.name < b.name ? -1 : 1
-      } else {
-        return a.name < b.name ? 1 : -1
-      }
-    });
-    this.sortDirection = !this.sortDirection;
-    return cat;
+  open({ _id }: TableItem) {
+    this.router.navigate(['/kategoria-edycja', _id]);
   }
 
-  deleteCategory() {
-    this.catService.deleteCategory(this.categoryIdToRemove).subscribe(
-      res => {
-        this.catService.getAllCategories().subscribe(res => {
-          this.category = res;
-          this.deleteModal = !this.deleteModal;
-          this.cdr.markForCheck();
-        })
-      },
-      error => {
-      console.log("bład");
-      }
-    )
+  remove({ _id, name }: TableItem) {
+    confirmAction(this.dialog, {
+      heading: 'Usuwanie kategorii',
+      question: 'Czy na pewno chcesz usunąć kategorię?',
+      name,
+      action: () => this.categoryService.deleteCategory(_id),
+      warning: this.usageWarning(_id),
+    }).subscribe(() =>
+      this.categories.update(
+        (categories) =>
+          categories?.filter((category) => category._id !== _id) ?? null,
+      ),
+    );
   }
 
-  goToCategoryView(_id: string) {
-    this.router.navigate(['/kategoria-edycja', _id])
-  }
-
-  openDeleteModal(_id: string, name: string) {
-    this.categoryIdToRemove = _id;
-    this.categoryNameToRemove = name;
-    this.deleteModal = !this.deleteModal;
+  private usageWarning(categoryId: string) {
+    return this.productService.getAllProducts().pipe(
+      map((products) => {
+        const used = products.filter(
+          (product) => product.categoryId?._id === categoryId,
+        ).length;
+        return used
+          ? `Liczba produktów w tej kategorii: ${used}. Zostaną bez kategorii.`
+          : '';
+      }),
+    );
   }
 }

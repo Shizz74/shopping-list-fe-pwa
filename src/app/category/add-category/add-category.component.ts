@@ -1,66 +1,55 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { UntypedFormGroup, UntypedFormControl, Validators } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { Router } from '@angular/router';
 import { CategoryService } from 'src/core/_service/category.service';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { CategoryFormValue } from 'src/core/interface/category';
+import { categoryErrorMessage } from '../category-error';
+import { CategoryFormComponent } from '../category-form/category-form.component';
 
 @Component({
-    selector: 'app-add-category',
-    templateUrl: './add-category.component.html',
-    styleUrls: ['./add-category.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  selector: 'app-add-category',
+  templateUrl: './add-category.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CategoryFormComponent],
 })
-export class AddCategoryComponent implements OnInit {
+export class AddCategoryComponent {
+  private categoryService = inject(CategoryService);
+  private router = inject(Router);
+  private form = viewChild.required(CategoryFormComponent);
 
-  error = false;
-  message = '';
-  alert = false;
+  error = signal(false);
+  message = signal('');
+  alert = signal(false);
+  saving = signal(false);
 
-  addCategory = new UntypedFormGroup({
-    name: new UntypedFormControl('', [Validators.required]),
-    color: new UntypedFormControl('', [Validators.required]),
-  });
-  
-
-  constructor(
-    private catService: CategoryService,
-    private cdr: ChangeDetectorRef,
-  ) { }
-
-  ngOnInit(): void {
-  }
-
-  onSubmit() {
-    this.catService.saveCategory(this.addCategory.value)
-    .subscribe(
-      res => {
-        this.error = false;
-        this.message = "Zapisane!"
-        this.alert = true;
-        this.cdr.markForCheck();
-        setTimeout(() => {
-          this.alert = false;
-          this.cdr.markForCheck();
-        },3000)
-        this.addCategory.reset();
+  save(category: CategoryFormValue) {
+    this.saving.set(true);
+    this.categoryService.saveCategory(category).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.form().reset();
+        this.showAlert('Zapisane!', false);
       },
-      error => {
-        this.error = true;
-        if (error.error === 'category_exist') this.message = 'Kategoria z taką nazwą już istnieje'
-      
-        if ( error.error === 'color_exist') this.message = 'Kategoria z takim kolorem już istnieje'
-
-        this.alert = true;
-        this.cdr.markForCheck();
-        setTimeout(() => {
-          this.alert = false;
-          this.cdr.markForCheck();
-        },
-          3000)
-      }
-    )
+      error: (error) => {
+        this.saving.set(false);
+        this.showAlert(categoryErrorMessage(error), true);
+      },
+    });
   }
 
+  goBack() {
+    this.router.navigate(['/kategorie']);
+  }
+
+  private showAlert(message: string, error: boolean) {
+    this.message.set(message);
+    this.error.set(error);
+    this.alert.set(true);
+    setTimeout(() => this.alert.set(false), 3000);
+  }
 }
