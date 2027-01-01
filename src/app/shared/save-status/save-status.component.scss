@@ -2,6 +2,7 @@ button {
   position: relative;
   width: 42px;
   height: 37px;
+  color: var(--accept-color);
 }
 
 .spinner {
@@ -16,22 +17,7 @@ button {
 }
 
 .failed_icon {
-  width: 30px;
-  height: 30px;
-  fill: none;
-  stroke: var(--decline-color);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.unsaved_dot {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--active-color);
+  color: var(--decline-color);
 }
 
 // Only for screen readers, the icon shows the same
