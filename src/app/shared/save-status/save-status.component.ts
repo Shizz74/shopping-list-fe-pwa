@@ -5,6 +5,12 @@ import {
   input,
   output,
 } from '@angular/core';
+import {
+  LucideSave,
+  LucideSaveCheck,
+  LucideSaveOff,
+  LucideSavePlus,
+} from '@lucide/angular';
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
 
@@ -14,6 +20,7 @@ export type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
   templateUrl: './save-status.component.html',
   styleUrls: ['./save-status.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [LucideSave, LucideSaveCheck, LucideSaveOff, LucideSavePlus],
 })
 export class SaveStatusComponent {
   status = input.required<SaveStatus>();

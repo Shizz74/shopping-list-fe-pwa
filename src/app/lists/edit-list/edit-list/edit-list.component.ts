@@ -8,6 +8,11 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
+import {
+  LucideCircleCheck,
+  LucideCircleMinus,
+  LucideCirclePlus,
+} from '@lucide/angular';
 import { NgxSpinnerModule } from 'ngx-spinner';
 import { SearchfilterPipe } from '../../../shared/pipe/searchfilter.pipe';
 import { TableHeaderComponent } from '../../../shared/table-header/table-header.component';
@@ -44,6 +49,9 @@ interface ProductGroup {
     TableHeaderComponent,
     SaveStatusComponent,
     LoadErrorComponent,
+    LucideCircleCheck,
+    LucideCircleMinus,
+    LucideCirclePlus,
   ],
   providers: [ListEditorStore],
 })

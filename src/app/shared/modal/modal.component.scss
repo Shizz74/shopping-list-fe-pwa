@@ -23,13 +23,8 @@ h2 {
   padding: 0;
   border: none;
   background: none;
+  color: var(--fonts-color);
   cursor: pointer;
-
-  // The same icon as "add", turned into an X
-  img {
-    width: 30px;
-    transform: rotate(45deg);
-  }
 }
 
 // .table_container gives the form styles, the rest fits it to the modal

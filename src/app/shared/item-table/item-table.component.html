@@ -19,18 +19,16 @@
         <button
           type="button"
           class="table_column delete"
+          aria-label="Usuń"
           [class.plain]="trashIcon()"
           [disabled]="item.noDelete"
           (click)="remove.emit(item)"
         >
-          <img
-            [src]="
-              trashIcon()
-                ? 'assets/icons/delete-48-red.png'
-                : 'assets/icons/minus-64-white.png'
-            "
-            alt="Usuń"
-          />
+          @if (trashIcon()) {
+            <svg lucideTrash size="30"></svg>
+          } @else {
+            <svg lucideCircleMinus size="30"></svg>
+          }
         </button>
       </div>
     }

@@ -13,6 +13,7 @@
 
 .table_column.delete {
   background-color: var(--decline-color);
+  color: var(--fonts-color);
   border-top: 1px solid #ffffff29;
 
   &:disabled {
@@ -22,6 +23,7 @@
 
   &.plain {
     background: none;
+    color: var(--decline-color);
     border-top: none;
   }
 }

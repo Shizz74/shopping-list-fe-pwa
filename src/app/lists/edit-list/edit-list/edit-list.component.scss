@@ -6,8 +6,13 @@
     text-align: start;
 }
 
+.add_icon {
+    color: var(--accept-color);
+}
+
 .already_bought {
     background: none;
+    color: var(--fonts-color);
 }
 
 .bought {
@@ -72,13 +77,14 @@
 
 .table_column.remove_product {
     background-color: var(--decline-color);
+    color: var(--fonts-color);
     border-top: 1px solid #ffffff29;
 
     &:disabled {
         background-color: transparent;
         cursor: default;
 
-        img {
+        svg {
             opacity: 0.25;
         }
     }

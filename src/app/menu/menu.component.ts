@@ -6,12 +6,24 @@ import {
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { RouterLink } from '@angular/router';
+import {
+  LucideCirclePlus,
+  LucideLayoutGrid,
+  LucideShoppingBasket,
+  LucideShoppingCart,
+} from '@lucide/angular';
 @Component({
   selector: 'app-menu',
   templateUrl: './menu.component.html',
   styleUrls: ['./menu.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [
+    RouterLink,
+    LucideCirclePlus,
+    LucideLayoutGrid,
+    LucideShoppingBasket,
+    LucideShoppingCart,
+  ],
 })
 export class MenuComponent implements OnInit {
   activeElement: string;

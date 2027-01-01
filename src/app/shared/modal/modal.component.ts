@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialogRef } from '@angular/material/dialog';
+import { LucideX } from '@lucide/angular';
 
 /** Look and closing rules of every modal. Use it inside a MatDialog component. */
 @Component({
@@ -13,6 +14,7 @@ import { MatDialogRef } from '@angular/material/dialog';
   templateUrl: './modal.component.html',
   styleUrls: ['./modal.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [LucideX],
 })
 export class ModalComponent {
   private dialogRef = inject(MatDialogRef);

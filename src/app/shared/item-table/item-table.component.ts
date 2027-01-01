@@ -6,6 +6,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { LucideCircleMinus, LucideTrash } from '@lucide/angular';
 
 export interface TableItem {
   _id: string;
@@ -24,6 +25,7 @@ export interface TableItem {
   templateUrl: './item-table.component.html',
   styleUrls: ['./item-table.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [LucideCircleMinus, LucideTrash],
 })
 export class ItemTableComponent {
   items = input.required<TableItem[]>();

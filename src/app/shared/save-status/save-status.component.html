@@ -9,18 +9,16 @@
       <span class="spinner"></span>
     }
     @case ('saved') {
-      <img width="30px" src="assets/icons/checkmark-64-green.png" alt="" />
+      <svg lucideSaveCheck size="30"></svg>
     }
     @case ('failed') {
-      <svg class="failed_icon" viewBox="0 0 30 30" aria-hidden="true">
-        <circle cx="15" cy="15" r="13" />
-        <path d="M10 10l10 10M20 10l-10 10" />
-      </svg>
+      <svg lucideSaveOff size="30" class="failed_icon"></svg>
     }
     @default {
-      <img width="30px" src="assets/icons/save-48-green.png" alt="" />
       @if (unsaved()) {
-        <span class="unsaved_dot" title="Niezapisane zmiany"></span>
+        <svg lucideSavePlus size="30"></svg>
+      } @else {
+        <svg lucideSave size="30"></svg>
       }
     }
   }
