@@ -11,8 +11,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent, interval, Observable } from 'rxjs';
 import { timeout } from 'rxjs/operators';
 import { ListsService } from 'src/core/_service/lists.service';
-import { List } from 'src/core/interface/list';
+import { List, LoadState } from 'src/core/interface/list';
 import { Product } from 'src/core/interface/product';
+import { SaveStatus } from 'src/core/interface/save-status';
 import {
   parseDraft,
   readDraft,
@@ -20,10 +21,7 @@ import {
 } from 'src/core/offline/list-draft.storage';
 import { OutboxService } from 'src/core/offline/outbox.service';
 import { SyncService } from 'src/core/offline/sync.service';
-import { SaveStatus } from '../../shared/save-status/save-status.component';
 import { applyChanges, diffProducts, hasChanges } from './list-changes';
-
-export type LoadState = 'loading' | 'ready' | 'failed' | 'deleted';
 
 const AUTOSAVE_DELAY = 3000;
 const RESULT_VISIBLE_TIME = 2000;

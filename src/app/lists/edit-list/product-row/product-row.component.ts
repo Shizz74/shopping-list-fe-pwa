@@ -24,7 +24,7 @@ import { UnitShortPipe } from '../../../shared/pipe/unit-short.pipe';
 export class ProductRowComponent {
   product = input.required<Product>();
   /** Plus with a gradient, showing that the name adds the product. */
-  showPlus = input(false);
-  bought = input(false);
+  showPlus = input<boolean>(false);
+  bought = input<boolean>(false);
   nameClick = output<void>();
 }

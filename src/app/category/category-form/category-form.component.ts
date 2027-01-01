@@ -23,9 +23,9 @@ import { CategoryFormValue } from 'src/core/interface/category';
 })
 export class CategoryFormComponent {
   value = input<CategoryFormValue>();
-  submitLabel = input('Zapisz');
-  cancelLabel = input('Wróć bez zapisywania');
-  saving = input(false);
+  submitLabel = input<string>('Zapisz');
+  cancelLabel = input<string>('Wróć bez zapisywania');
+  saving = input<boolean>(false);
   submitted = output<CategoryFormValue>();
   cancelled = output<void>();
 

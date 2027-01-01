@@ -21,7 +21,7 @@ export class ConflictService {
   private injector = inject(Injector);
   private app = inject(ApplicationRef);
 
-  readonly screenHidden = signal(false);
+  readonly screenHidden = signal<boolean>(false);
   /** Asked by itself only once; closing the dialog means "later". */
   private asked = new Set<string>();
   private asking = false;

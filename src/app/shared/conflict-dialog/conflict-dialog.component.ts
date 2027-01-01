@@ -49,12 +49,12 @@ export class ConflictDialogComponent {
       ? 'Kolor jest już zajęty'
       : 'Nazwa jest już zajęta';
 
-  name = signal(this.entry.item.name);
-  color = signal(
+  name = signal<string>(this.entry.item.name);
+  color = signal<string>(
     this.entry.kind === 'category' ? this.entry.item.color : '',
   );
-  busy = signal(true);
-  failed = signal(false);
+  busy = signal<boolean>(true);
+  failed = signal<boolean>(false);
   private others = signal<NewItem['item'][] | null>(null);
 
   existing = computed(() =>

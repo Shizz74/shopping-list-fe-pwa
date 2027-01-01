@@ -23,8 +23,8 @@ export class CategoryDialogComponent {
   private dialogRef =
     inject<MatDialogRef<CategoryDialogComponent, Category>>(MatDialogRef);
 
-  saving = signal(false);
-  error = signal('');
+  saving = signal<boolean>(false);
+  error = signal<string>('');
 
   save(category: CategoryFormValue) {
     this.saving.set(true);

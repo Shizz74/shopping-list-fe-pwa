@@ -37,11 +37,11 @@ export class DeleteCategoryDialogComponent {
     inject<MatDialogRef<DeleteCategoryDialogComponent>>(MatDialogRef);
 
   category = inject<Pick<Category, '_id' | 'name'>>(MAT_DIALOG_DATA);
-  busy = signal(false);
-  error = signal('');
+  busy = signal<boolean>(false);
+  error = signal<string>('');
   /** null until known; nothing can be deleted before that. */
   productCount = signal<number | null>(null);
-  targetId = signal('');
+  targetId = signal<string>('');
   private categories = signal<Category[]>([]);
   /** The server can't move products to a category it doesn't know yet. */
   targets = computed(() =>

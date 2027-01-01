@@ -18,3 +18,10 @@ export interface ProductFormValue {
     categoryId: string;
     unit: string;
 }
+
+/** Products of one category on the list. */
+export interface ProductGroup {
+  id: string;
+  name: string;
+  products: Product[];
+}

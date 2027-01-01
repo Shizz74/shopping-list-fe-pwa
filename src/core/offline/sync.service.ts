@@ -26,7 +26,7 @@ export class SyncService {
   private outbox = inject(OutboxService);
 
   /** The last attempt failed and the next one is planned. */
-  readonly delayed = signal(false);
+  readonly delayed = signal<boolean>(false);
 
   /** Lists open on the screen save themselves. */
   private openLists = new Map<object, string>();

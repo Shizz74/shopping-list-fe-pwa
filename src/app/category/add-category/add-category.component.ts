@@ -24,10 +24,10 @@ export class AddCategoryComponent {
   private router = inject(Router);
   private form = viewChild.required(CategoryFormComponent);
 
-  error = signal(false);
-  message = signal('');
-  alert = signal(false);
-  saving = signal(false);
+  error = signal<boolean>(false);
+  message = signal<string>('');
+  alert = signal<boolean>(false);
+  saving = signal<boolean>(false);
 
   save(category: CategoryFormValue) {
     this.saving.set(true);
