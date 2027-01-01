@@ -1,76 +1,60 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { MatRadioModule } from '@angular/material/radio';
-import { CategoryService } from 'src/core/_service/category.service';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { Router } from '@angular/router';
 import { ProductService } from 'src/core/_service/product.service';
-import { Category } from '../../../core/interface/category'
+import { ProductFormValue } from 'src/core/interface/product';
+import { ProductFormComponent } from '../product-form/product-form.component';
 
 @Component({
-    selector: 'app-add-product',
-    templateUrl: './add-product.component.html',
-    styleUrls: ['./add-product.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CommonModule, ReactiveFormsModule, RouterLink, MatRadioModule],
+  selector: 'app-add-product',
+  templateUrl: './add-product.component.html',
+  styleUrls: ['./add-product.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ProductFormComponent],
 })
-export class AddProductComponent implements OnInit {
+export class AddProductComponent {
+  private productService = inject(ProductService);
+  private router = inject(Router);
+  private form = viewChild.required(ProductFormComponent);
 
-  error = false;
-  message = '';
-  alert = false;
-  allCategory: Category[] | any = [];
+  error = signal(false);
+  message = signal('');
+  alert = signal(false);
+  saving = signal(false);
 
-  addProduct = new UntypedFormGroup({
-    name: new UntypedFormControl('', [Validators.required]),
-    categoryId: new UntypedFormControl('', [Validators.required]),
-    unit: new UntypedFormControl('sztuk', [Validators.required])
-  });
-  
-
-  constructor(
-    private catService: CategoryService,
-    private productService: ProductService,
-    private cdr: ChangeDetectorRef
-  ) { }
-
-  ngOnInit(): void {
-    this.catService.getAllCategories().subscribe(
-      res => {
-      this.allCategory = res;
-      this.cdr.markForCheck();
-    })
-  }
-
-  onSubmit() {
-    this.productService.saveProduct(this.addProduct.value)
-    .subscribe(
-      res => {
-        console.log(this.addProduct.value);
-        this.error = false;
-        this.message = "Zapisane!"
-        this.alert = true;
-        this.cdr.markForCheck();
-        setTimeout(() => {
-          this.alert = false;
-          this.cdr.markForCheck();
-        },3000)
-        this.addProduct.reset();
+  save(product: ProductFormValue) {
+    this.saving.set(true);
+    this.productService.saveProduct(product).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.form().reset();
+        this.showAlert('Zapisane!', false);
       },
-      error => {
-        this.error = true;
-        if (error.error === 'product_exist') this.message = 'Produkt z taką nazwą już istnieje'
-
-        this.alert = true;
-        this.cdr.markForCheck();
-        setTimeout(() => {
-          this.alert = false;
-          this.cdr.markForCheck();
-        },
-          3000)
-      }
-    )
+      error: (error) => {
+        this.saving.set(false);
+        this.showAlert(
+          error.error === 'product_exist'
+            ? 'Produkt z taką nazwą już istnieje'
+            : 'Ups, coś poszło nie tak. Spróbuj ponownie później.',
+          true,
+        );
+      },
+    });
   }
 
+  goBack() {
+    this.router.navigate(['/produkty']);
+  }
+
+  private showAlert(message: string, error: boolean) {
+    this.message.set(message);
+    this.error.set(error);
+    this.alert.set(true);
+    setTimeout(() => this.alert.set(false), 3000);
+  }
 }
