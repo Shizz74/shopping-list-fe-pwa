@@ -1,1 +1,0 @@
-import{En as jI}from"./chunk-CzPld8Yt.js";var o=(()=>{class t{constructor(){this.unitMap={sztuk:`szt`,gram:`g`,kilogramów:`kg`}}transform(r){if(!r)return``;let i=r.toLowerCase().trim();return this.unitMap[i]||r}static{this.ɵfac=function(i){return new(i||t)}}static{this.ɵpipe=jI({name:`unitShort`,type:t,pure:!0})}}return t})();export{o as t};
