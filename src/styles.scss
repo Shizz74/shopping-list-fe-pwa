@@ -1,5 +1,4 @@
 /* You can add global styles to this file, and also import other style files */
-// @import 'bootstrap/dist/css/bootstrap.min.css';
 @import "./app/shared/style/reset.css";
 
 // Colors
@@ -25,10 +24,6 @@ body {
 body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
-}
-
-table {
-  width: 100%;
 }
 
 input:invalid,
@@ -75,11 +70,6 @@ select:valid {
     background: rgba(66, 68, 90, 0);
     max-height: 37px;
     color: white;
-
-    &.save_disabled {
-      background: grey;
-      cursor: no-drop;
-    }
   }
 }
 
@@ -249,14 +239,6 @@ app-modal .mat-mdc-radio-button.mat-accent {
     max-width: 20px;
   }
 
-  &--close {
-    padding: 10px;
-
-    img {
-      transform: rotate(-45deg);
-    }
-  }
-
   &--accept {
     background: var(--accept-color);
   }
@@ -287,57 +269,8 @@ app-modal .mat-mdc-radio-button.mat-accent {
   background: var(--accept-color);
 }
 
-// Table css
-.mat-cell,
-.mat-cell a {
-  color: white;
-}
-
-.mat-cell a:hover {
-  color: rgb(192, 192, 192);
-}
-
-th,
-td {
-  vertical-align: middle;
-}
-
-td.mat-cell:last-of-type,
-th.mat-header-cell:last-of-type {
-  padding-right: 0 !important;
-}
-
-th.mat-header-cell:first-of-type {
-  text-align: left !important;
-}
-
-th.mat-header-cell {
-  text-align: center !important;
-}
-
-.centered {
-  text-align: center;
-}
-
-@media screen and (max-width: 576px) {
-  td.mat-cell:first-of-type {
-    padding-left: 10px !important;
-  }
-}
-
 @media screen and (max-width: 800px) {
   .table_header {
     margin-left: 0;
   }
 }
-
-// Table icons
-
-fa-icon:hover {
-  cursor: pointer;
-  color: rgb(192, 192, 192);
-}
-
-// End table css
-/* Importing Bootstrap SCSS file. */
-// @import 'bootstrap/scss/bootstrap';
