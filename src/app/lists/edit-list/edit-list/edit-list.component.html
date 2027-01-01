@@ -15,80 +15,92 @@
       <span>Wróć</span>
     }
   </button>
-  <button (click)="saveList()">
-    <img width="30px" src="assets/icons/save-48-green.png" alt="" />
-  </button>
+  <app-save-status
+    [status]="store.saveStatus()"
+    [unsaved]="store.hasUnsavedChanges()"
+    (save)="store.saveNow()"
+  />
 </app-table-header>
+
+@if (store.loadState() === "failed") {
+  <div class="table_container fixed_header">
+    <div class="alert alert-danger">Nie udało się pobrać listy</div>
+  </div>
+}
 
 @if (!addModalOpen) {
   <div class="table_container fixed_header">
+    @if (listOfProducts().length; as total) {
+      <div class="progress">
+        <span>Kupione {{ listOfProductsBought().length }}/{{ total }}</span>
+        <div class="progress_track">
+          <div
+            class="progress_bar"
+            [style.width.%]="(100 * listOfProductsBought().length) / total"
+          ></div>
+        </div>
+      </div>
+    }
     <main>
-      @for (product of listOfProductsToBuy(); track product._id) {
-        <div
-          class="table_row"
-          [ngStyle]="{
-            'border-left': product.categoryId.color
-              ? '4px solid' + product.categoryId.color
-              : '4px solid blue',
-          }"
-        >
-          <div class="table_column name_column" (click)="addToList(product)">
-            <div>
-              <span class="amount"
-                >{{ product.amountToBuy
-                }}{{ product.unit | unitShort }}&nbsp;</span
+      @for (group of groupsToBuy(); track group.id) {
+        <h2 class="category_name">{{ group.name }}</h2>
+        <div>
+          @for (product of group.products; track product._id) {
+            <app-product-row
+              [product]="product"
+              [showPlus]="true"
+              (nameClick)="addToList(product)"
+            >
+              <button
+                type="button"
+                class="table_column remove_product"
+                (click)="removeFromList(product)"
               >
-              {{ product.name }}
-            </div>
-            <img src="assets/icons/plus-64-white.png" alt="" />
-          </div>
-          <div
-            class="table_column remove_product"
-            (click)="removeFromList(product)"
-          >
-            <img src="assets/icons/minus-64-white.png" alt="Remove product" />
-          </div>
-          <div
-            class="table_column already_bought"
-            (click)="alreadyBought(product)"
-          >
-            <img
-              src="assets/icons/checkmark-64-white.png"
-              alt="Already bought"
-            />
-          </div>
+                <img src="assets/icons/minus-64-white.png" alt="Odejmij" />
+              </button>
+              <button
+                type="button"
+                class="table_column already_bought"
+                (click)="alreadyBought(product)"
+              >
+                <img src="assets/icons/checkmark-64-white.png" alt="Kupione" />
+              </button>
+            </app-product-row>
+          }
         </div>
       }
-      <br />
-      <br />
-      <br />
-      @for (product of listOfProductsBought(); track product._id) {
-        <div
-          class="table_row"
-          [ngStyle]="{
-            'border-left': product.categoryId.color
-              ? '4px solid' + product.categoryId.color
-              : '4px solid blue',
-          }"
-        >
-          <div
-            class="table_column"
-            [ngClass]="{ bought: product.active === false }"
-          >
-            <span class="amount"
-              >{{ product.amountToBuy
-              }}{{ product.unit | unitShort }}&nbsp;</span
-            >
-            {{ product.name }}
-          </div>
+      @if (listOfProductsBought().length; as count) {
+        <div class="bought_header">
           <button
-            class="table_column already_bought"
-            (click)="alreadyBought(product)"
-            [ngClass]="{ bought: product.active === false }"
+            type="button"
+            class="bought_toggle"
+            [attr.aria-expanded]="boughtOpen()"
+            (click)="boughtOpen.set(!boughtOpen())"
           >
-            <img src="assets/icons/minus-64-white.png" alt="Already bought" />
+            {{ boughtOpen() ? "▾" : "▸" }} Kupione ({{ count }})
+          </button>
+          <button type="button" class="btn" (click)="clearBought()">
+            Wyczyść
           </button>
         </div>
+        @if (boughtOpen()) {
+          <div>
+            @for (product of listOfProductsBought(); track product._id) {
+              <app-product-row [product]="product" [bought]="true">
+                <button
+                  type="button"
+                  class="table_column already_bought bought"
+                  (click)="alreadyBought(product)"
+                >
+                  <img
+                    src="assets/icons/minus-64-white.png"
+                    alt="Przywróć do kupienia"
+                  />
+                </button>
+              </app-product-row>
+            }
+          </div>
+        }
       }
     </main>
   </div>
@@ -96,33 +108,30 @@
 
 @if (products() && addModalOpen) {
   <div class="table_container fixed_header">
+    <div class="new_product">
+      <button type="button" class="btn btn--accept" (click)="openNewProduct()">
+        @if (searchTerm().trim(); as name) {
+          + Dodaj „{{ name }}” jako nowy produkt
+        } @else {
+          + Dodaj nowy produkt
+        }
+      </button>
+    </div>
     <main>
       @for (
-        product of productsToDisplay() | searchfilter: searchTerm;
+        product of productsToDisplay() | searchfilter: searchTerm();
         track product._id
       ) {
-        <div
-          class="table_row"
-          [ngStyle]="{
-            'border-left': product.categoryId.color
-              ? '4px solid' + product.categoryId.color
-              : '4px solid blue',
-          }"
-        >
-          <div class="table_column" (click)="addToList(product)">
-            <span class="amount"
-              >{{ product.amountToBuy
-              }}{{ product.unit | unitShort }}&nbsp;</span
-            >
-            {{ product.name }}
-          </div>
-          <div
+        <app-product-row [product]="product" (nameClick)="addToList(product)">
+          <button
+            type="button"
             class="table_column remove_product"
+            [disabled]="product.amountToBuy === 0"
             (click)="removeFromList(product)"
           >
-            <img src="assets/icons/minus-64-white.png" alt="Remove product" />
-          </div>
-        </div>
+            <img src="assets/icons/minus-64-white.png" alt="Odejmij" />
+          </button>
+        </app-product-row>
       }
     </main>
   </div>

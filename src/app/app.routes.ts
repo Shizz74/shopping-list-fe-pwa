@@ -1,23 +1,68 @@
 import { Routes } from '@angular/router';
-import { CategoryComponent } from './category/category.component';
-import { AddCategoryComponent } from './category/add-category/add-category.component';
-import { EditCategoryComponent } from './category/edit-category/edit-category.component';
-import { ProductComponent } from './product/product.component';
-import { AddProductComponent } from './product/add-product/add-product.component';
-import { EditProductComponent } from './product/edit-product/edit-product.component';
-import { ListsComponent } from './lists/lists.component';
-import { AddListComponent } from './lists/add-list/add-list/add-list.component';
-import { EditListComponent } from './lists/edit-list/edit-list/edit-list.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/listy', pathMatch: 'full' },
-  { path: 'listy', component: ListsComponent },
-  { path: 'nowa-lista', component: AddListComponent },
-  { path: 'lista-edycja/:id', component: EditListComponent },
-  { path: 'kategorie', component: CategoryComponent },
-  { path: 'nowa-kategoria', component: AddCategoryComponent },
-  { path: 'kategoria-edycja/:id', component: EditCategoryComponent },
-  { path: 'produkty', component: ProductComponent },
-  { path: 'nowy-produkt', component: AddProductComponent },
-  { path: 'produkt-edycja/:id', component: EditProductComponent },
+  {
+    path: 'listy',
+    loadComponent: () =>
+      import('./lists/lists.component').then(
+        (m) => m.ListsComponent,
+      ),
+  },
+  {
+    path: 'nowa-lista',
+    loadComponent: () =>
+      import('./lists/add-list/add-list/add-list.component').then(
+        (m) => m.AddListComponent,
+      ),
+  },
+  {
+    path: 'lista-edycja/:id',
+    loadComponent: () =>
+      import('./lists/edit-list/edit-list/edit-list.component').then(
+        (m) => m.EditListComponent,
+      ),
+  },
+  {
+    path: 'kategorie',
+    loadComponent: () =>
+      import('./category/category.component').then(
+        (m) => m.CategoryComponent,
+      ),
+  },
+  {
+    path: 'nowa-kategoria',
+    loadComponent: () =>
+      import('./category/add-category/add-category.component').then(
+        (m) => m.AddCategoryComponent,
+      ),
+  },
+  {
+    path: 'kategoria-edycja/:id',
+    loadComponent: () =>
+      import('./category/edit-category/edit-category.component').then(
+        (m) => m.EditCategoryComponent,
+      ),
+  },
+  {
+    path: 'produkty',
+    loadComponent: () =>
+      import('./product/product.component').then(
+        (m) => m.ProductComponent,
+      ),
+  },
+  {
+    path: 'nowy-produkt',
+    loadComponent: () =>
+      import('./product/add-product/add-product.component').then(
+        (m) => m.AddProductComponent,
+      ),
+  },
+  {
+    path: 'produkt-edycja/:id',
+    loadComponent: () =>
+      import('./product/edit-product/edit-product.component').then(
+        (m) => m.EditProductComponent,
+      ),
+  },
 ];

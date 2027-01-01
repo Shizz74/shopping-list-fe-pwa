@@ -1,93 +1,64 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
-
 import { ProductService } from 'src/core/_service/product.service';
-import { Product } from 'src/core/interface/product';
-import { Category } from 'src/core/interface/category';
-import { UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
-import { ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { MatRadioModule } from '@angular/material/radio';
-import { CategoryService } from 'src/core/_service/category.service';
+import { ProductFormValue } from 'src/core/interface/product';
+import { ProductFormComponent } from '../product-form/product-form.component';
+
+const ERROR_MESSAGE = 'Ups, coś poszło nie tak. Spróbuj ponownie później.';
 
 @Component({
-    selector: 'app-edit-product',
-    templateUrl: './edit-product.component.html',
-    styleUrls: ['./edit-product.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CommonModule, ReactiveFormsModule, RouterLink, MatRadioModule],
+  selector: 'app-edit-product',
+  templateUrl: './edit-product.component.html',
+  styleUrls: ['./edit-product.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ProductFormComponent],
 })
 export class EditProductComponent implements OnInit {
+  private productService = inject(ProductService);
+  private router = inject(Router);
+  private id: string = inject(ActivatedRoute).snapshot.params['id'];
 
-  id: string | any;
-  product: Product | any;
-  allCategory: Category[] | any = [];
-  error = false;
-  message = '';
-  alert = false;
-
-  editProduct = new UntypedFormGroup({
-    name: new UntypedFormControl('', [Validators.required]),
-    categoryId: new UntypedFormControl('', [Validators.required]),
-    unit: new UntypedFormControl('', [Validators.required]),
-  });
-
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private catService: CategoryService,
-    private productService: ProductService,
-    private cdr: ChangeDetectorRef
-  ) { }
+  product = signal<ProductFormValue | undefined>(undefined);
+  error = signal(false);
+  message = signal('');
+  alert = signal(false);
+  saving = signal(false);
 
   ngOnInit(): void {
-
-    this.id = this.route.snapshot.params['id'];
-
-    this.productService.getSpecProduct(this.id).subscribe(
-      res => {
-        this.editProduct.patchValue(res);
-        this.cdr.markForCheck();
-    })
-
-    
-    this.catService.getAllCategories().subscribe(
-      res => {
-        this.allCategory = res;
-        this.editProduct.patchValue(res);
-        this.cdr.markForCheck();
-    })
-
+    this.productService.getSpecProduct(this.id).subscribe({
+      next: (product) => this.product.set(product),
+      error: () => this.showAlert(ERROR_MESSAGE, true),
+    });
   }
 
-  onSubmit() {
-    this.productService.editProduct(this.id, this.editProduct.value)
-    .subscribe(
-      res => {
-        this.error = false;
-        this.message = "Zapisane!"
-        this.alert = true;
-        this.cdr.markForCheck();
-        setTimeout(() => {
-          this.alert = false;
-          this.editProduct.reset();
-          this.cdr.markForCheck();
-          this.router.navigate(['/produkty'])
-        },3000)
+  save(product: ProductFormValue) {
+    this.saving.set(true);
+    this.productService.editProduct(this.id, product).subscribe({
+      next: () => {
+        this.showAlert('Zapisane!', false);
+        setTimeout(() => this.goBack(), 3000);
       },
-      error => {
-        this.error = true;
-        this.message = 'Ups, coś poszło nie tak. Spróbuj ponownie później.'
+      error: () => {
+        this.saving.set(false);
+        this.showAlert(ERROR_MESSAGE, true);
+      },
+    });
+  }
 
-        this.alert = true;
-        this.cdr.markForCheck();
-        setTimeout(() => {
-          this.alert = false;
-          this.cdr.markForCheck();
-        },
-          3000)
-      }
-    )
+  goBack() {
+    this.router.navigate(['/produkty']);
+  }
+
+  private showAlert(message: string, error: boolean) {
+    this.message.set(message);
+    this.error.set(error);
+    this.alert.set(true);
+    setTimeout(() => this.alert.set(false), 3000);
   }
 }

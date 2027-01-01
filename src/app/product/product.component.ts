@@ -1,83 +1,68 @@
 import {
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
+  computed,
+  inject,
   OnInit,
+  signal,
 } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ProductService } from 'src/core/_service/product.service';
+import { Product } from 'src/core/interface/product';
+import { confirmAction } from '../shared/confirm-dialog/confirm-dialog.component';
+import {
+  ItemTableComponent,
+  TableItem,
+} from '../shared/item-table/item-table.component';
 import { SearchfilterPipe } from '../shared/pipe/searchfilter.pipe';
 import { TableHeaderComponent } from '../shared/table-header/table-header.component';
-
-import { ProductService } from 'src/core/_service/product.service';
-import { Product } from '../../core/interface/product';
 
 @Component({
   selector: 'app-product',
   templateUrl: './product.component.html',
-  styleUrls: ['./product.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, SearchfilterPipe, TableHeaderComponent],
+  imports: [SearchfilterPipe, TableHeaderComponent, ItemTableComponent],
 })
 export class ProductComponent implements OnInit {
-  products: Product[] | any;
-  sortDirection = true;
-  closeResult = '';
-  productIdToRemove = '';
-  productNameToRemove = '';
-  deleteModal = false;
-  searchTerm: string;
+  private productService = inject(ProductService);
+  private router = inject(Router);
+  private dialog = inject(MatDialog);
 
-  constructor(
-    private productService: ProductService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-  ) {}
+  searchTerm = signal('');
+  /** null until loaded */
+  products = signal<Product[] | null>(null);
+  items = computed(() =>
+    this.products()?.map(
+      ({ _id, name, categoryId }): TableItem => ({
+        _id,
+        name,
+        color: categoryId?.color ?? null,
+        note: categoryId ? undefined : 'bez kategorii',
+      }),
+    ),
+  );
 
   ngOnInit(): void {
-    this.productService.getAllProducts().subscribe((res) => {
-      this.products = res;
-      this.cdr.markForCheck();
-    });
+    this.productService
+      .getAllProducts()
+      .subscribe((products) => this.products.set(products));
   }
 
-  sortList(products, sortDirection) {
-    products.sort((a, b) => {
-      if (sortDirection === true) {
-        return a.name < b.name ? -1 : 1;
-      } else {
-        return a.name < b.name ? 1 : -1;
-      }
-    });
-    this.sortDirection = !this.sortDirection;
-    return products;
-  }
-
-  deleteProduct() {
-    this.productService.deleteProduct(this.productIdToRemove).subscribe(
-      (res) => {
-        this.productService.getAllProducts().subscribe((res) => {
-          this.products = res;
-          this.deleteModal = !this.deleteModal;
-          this.cdr.markForCheck();
-        });
-      },
-      (error) => {
-        console.log('bład');
-      },
-    );
-  }
-
-  goToProductView(_id: string) {
+  open({ _id }: TableItem) {
     this.router.navigate(['/produkt-edycja', _id]);
   }
 
-  openDeleteModal(_id: string) {
-    this.productIdToRemove = _id;
-    this.productNameToRemove = this.products.find(
-      (list) => list._id === _id,
-    ).name;
-    this.deleteModal = !this.deleteModal;
+  remove({ _id, name }: TableItem) {
+    confirmAction(this.dialog, {
+      heading: 'Usuwanie produktu',
+      question: 'Czy na pewno chcesz usunąć produkt?',
+      name,
+      action: () => this.productService.deleteProduct(_id),
+    }).subscribe(() =>
+      this.products.update(
+        (products) => products?.filter((product) => product._id !== _id) ?? null,
+      ),
+    );
   }
 }

@@ -1,0 +1,17 @@
+<header>
+  <h2>{{ heading() }}</h2>
+  @if (showClose()) {
+    <button
+      type="button"
+      class="close"
+      aria-label="Zamknij"
+      [disabled]="busy()"
+      (click)="close()"
+    >
+      <img src="assets/icons/plus-64-white.png" alt="" />
+    </button>
+  }
+</header>
+<div class="table_container content">
+  <ng-content />
+</div>

@@ -1,0 +1,50 @@
+button {
+  position: relative;
+  width: 42px;
+  height: 37px;
+}
+
+.spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--accept-color);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.failed_icon {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: var(--decline-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.unsaved_dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--active-color);
+}
+
+// Only for screen readers, the icon shows the same
+.message {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

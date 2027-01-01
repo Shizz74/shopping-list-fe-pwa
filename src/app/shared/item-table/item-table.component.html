@@ -1,0 +1,33 @@
+<div class="table_container" [class.fixed_header]="belowHeader()">
+  <nav>
+    <div class="nav_header" (click)="sortByName()">Nazwa</div>
+    <div class="nav_header">Usuń</div>
+  </nav>
+  <main>
+    @for (item of sortedItems(); track item._id) {
+      <div class="table_row" [style.border-left]="border(item)">
+        <div class="table_column" (click)="open.emit(item)">
+          {{ item.name }}
+          @if (item.note) {
+            <span class="note">&nbsp;– {{ item.note }}</span>
+          }
+        </div>
+        <button
+          type="button"
+          class="table_column delete"
+          [class.plain]="trashIcon()"
+          (click)="remove.emit(item)"
+        >
+          <img
+            [src]="
+              trashIcon()
+                ? 'assets/icons/delete-48-red.png'
+                : 'assets/icons/minus-64-white.png'
+            "
+            alt="Usuń"
+          />
+        </button>
+      </div>
+    }
+  </main>
+</div>

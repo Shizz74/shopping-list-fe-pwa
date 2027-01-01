@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 
-import { Product } from '../interface/product'
+import { Product, ProductFormValue } from '../interface/product'
 import { env } from '../../environments/environment'
 
 @Injectable({
@@ -17,8 +17,8 @@ export class ProductService {
     return this.http.get<Product[]>(env.apiUrl + '/products');
   }
 
-  saveProduct(body: Product){
-    return this.http.post(`${env.apiUrl}/product`, body);
+  saveProduct(body: ProductFormValue){
+    return this.http.post<Product>(`${env.apiUrl}/product`, body);
   }
 
   deleteProduct(_id: string){
@@ -26,10 +26,10 @@ export class ProductService {
   }
 
   getSpecProduct(_id: string) {
-    return this.http.get(`${env.apiUrl}/product/${_id}`)
+    return this.http.get<ProductFormValue>(`${env.apiUrl}/product/${_id}`)
   }
 
-  editProduct(_id: string, body: Product){
+  editProduct(_id: string, body: ProductFormValue){
     return this.http.put(`${env.apiUrl}/product/update/${_id}`, body);
   }
 }

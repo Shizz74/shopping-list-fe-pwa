@@ -1,5 +1,4 @@
 /* You can add global styles to this file, and also import other style files */
-// @import 'bootstrap/dist/css/bootstrap.min.css';
 @import "./app/shared/style/reset.css";
 
 // Colors
@@ -25,10 +24,6 @@ body {
 body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
-}
-
-table {
-  width: 100%;
 }
 
 input:invalid,
@@ -75,11 +70,6 @@ select:valid {
     background: rgba(66, 68, 90, 0);
     max-height: 37px;
     color: white;
-
-    &.save_disabled {
-      background: grey;
-      cursor: no-drop;
-    }
   }
 }
 
@@ -221,42 +211,19 @@ select:valid {
   }
 }
 
-#customModal {
-  position: absolute;
-  top: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 222;
-  width: 100vw;
-  height: 100vh;
-  background: #4e4b5c69;
+// The Material theme sets these on each radio, so a modal can't just inherit them
+app-modal .mat-mdc-radio-button.mat-accent {
+  --mat-radio-label-text-color: var(--fonts-color);
+  --mat-radio-unselected-icon-color: var(--fonts-color);
+  --mat-radio-unselected-hover-icon-color: var(--fonts-color);
+  --mat-radio-unselected-focus-icon-color: var(--fonts-color);
+}
 
-  .modal-content {
-    max-width: 400px;
-    background: var(--fonts-color);
-    border-radius: 5px;
-
-    article {
-      padding: 30px 20px;
-      background: #79797941;
-    }
-
-    header,
-    footer {
-      display: flex;
-      justify-content: end;
-      padding: 10px;
-    }
-
-    footer button:nth-child(1) {
-      margin-right: 10px;
-    }
-
-    strong {
-      font-weight: bold;
-    }
-  }
+// "Cofnij" after a change on the list, placed above the bottom menu
+.undo_bar.mat-mdc-snack-bar-container {
+  --mat-snack-bar-container-color: var(--bg-color-lighter);
+  --mat-snack-bar-button-color: var(--active-color);
+  margin-bottom: 60px;
 }
 
 // Buttons
@@ -270,14 +237,6 @@ select:valid {
 
   img {
     max-width: 20px;
-  }
-
-  &--close {
-    padding: 10px;
-
-    img {
-      transform: rotate(-45deg);
-    }
   }
 
   &--accept {
@@ -310,57 +269,8 @@ select:valid {
   background: var(--accept-color);
 }
 
-// Table css
-.mat-cell,
-.mat-cell a {
-  color: white;
-}
-
-.mat-cell a:hover {
-  color: rgb(192, 192, 192);
-}
-
-th,
-td {
-  vertical-align: middle;
-}
-
-td.mat-cell:last-of-type,
-th.mat-header-cell:last-of-type {
-  padding-right: 0 !important;
-}
-
-th.mat-header-cell:first-of-type {
-  text-align: left !important;
-}
-
-th.mat-header-cell {
-  text-align: center !important;
-}
-
-.centered {
-  text-align: center;
-}
-
-@media screen and (max-width: 576px) {
-  td.mat-cell:first-of-type {
-    padding-left: 10px !important;
-  }
-}
-
 @media screen and (max-width: 800px) {
   .table_header {
     margin-left: 0;
   }
 }
-
-// Table icons
-
-fa-icon:hover {
-  cursor: pointer;
-  color: rgb(192, 192, 192);
-}
-
-// End table css
-/* Importing Bootstrap SCSS file. */
-// @import 'bootstrap/scss/bootstrap';

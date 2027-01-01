@@ -1,11 +1,13 @@
-.checkbox {
-    width: 25px;
-    aspect-ratio: 1/1;
+.category_name {
+    margin: 0;
+    padding: 15px 10px 5px;
+    color: darkgrey;
+    font-size: 14px;
+    text-align: start;
 }
 
-.amount {
-    font-size: 12px;
-    color: darkgrey;
+.already_bought {
+    background: none;
 }
 
 .bought {
@@ -13,7 +15,71 @@
     color: white;
 }
 
-.remove_product {
+.progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 10px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.progress_track {
+    flex: 1;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--bg-color-lighter);
+}
+
+.progress_bar {
+    height: 100%;
+    background: var(--accept-color);
+    transition: width 0.3s;
+}
+
+.bought_header {
+    display: flex;
+    align-items: center;
+    margin-top: 25px;
+    padding: 5px 10px 5px 0;
+    border-top: 1px solid var(--fonts-color);
+}
+
+.bought_toggle {
+    flex: 1;
+    padding: 15px 10px;
+    border: none;
+    background: none;
+    color: var(--fonts-color);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+// Stays right below .table_header, which is 67px high
+.new_product {
+    position: sticky;
+    top: 67px;
+    z-index: 2;
+    padding-bottom: 10px;
+    background: var(--bg-color);
+
+    button {
+        width: 100%;
+    }
+}
+
+.table_column.remove_product {
     background-color: var(--decline-color);
     border-top: 1px solid #ffffff29;
+
+    &:disabled {
+        background-color: transparent;
+        cursor: default;
+
+        img {
+            opacity: 0.25;
+        }
+    }
 }
