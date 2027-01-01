@@ -22,6 +22,7 @@ import { ActivatedRoute } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { SaveStatusComponent } from '../../../shared/save-status/save-status.component';
 import { compareByCategory } from '../../../shared/compare-by-category';
+import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 import { ListEditorStore } from '../list-editor.store';
 import { ProductRowComponent } from '../product-row/product-row.component';
 
@@ -42,12 +43,14 @@ interface ProductGroup {
     ProductRowComponent,
     TableHeaderComponent,
     SaveStatusComponent,
+    LoadErrorComponent,
   ],
   providers: [ListEditorStore],
 })
 export class EditListComponent implements OnInit {
   store = inject(ListEditorStore);
   products = signal<Product[] | null>(null);
+  productsFailed = signal(false);
   listOfProducts = this.store.products;
   listOfProductsToBuy = computed(() =>
     this.sortProducts(
@@ -118,9 +121,15 @@ export class EditListComponent implements OnInit {
   getListOfProducts() {
     this.spinner.show('add-spinner');
     if (!this.products()) {
-      this.productService.getAllProducts().subscribe((res) => {
-        this.products.set(this.sortProducts(res));
-        this.spinner.hide('add-spinner');
+      this.productService.getAllProducts().subscribe({
+        next: (res) => {
+          this.products.set(this.sortProducts(res));
+          this.spinner.hide('add-spinner');
+        },
+        error: () => {
+          this.productsFailed.set(true);
+          this.spinner.hide('add-spinner');
+        },
       });
     }
   }
