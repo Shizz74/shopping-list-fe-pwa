@@ -1,0 +1,17 @@
+<section class="screen">
+  <header class="screen_header with_back">
+    <a class="icon_btn only_phone" aria-label="Wróć" routerLink="/kategorie">
+      <svg lucideChevronLeft size="24"></svg>
+    </a>
+    <h1>{{ id() ? "Edycja kategorii" : "Nowa kategoria" }}</h1>
+  </header>
+  @if (error()) {
+    <p class="alert" role="alert">{{ error() }}</p>
+  }
+  <app-category-form
+    [value]="category()"
+    [saving]="saving()"
+    (submitted)="save($event)"
+    (cancelled)="goBack()"
+  />
+</section>

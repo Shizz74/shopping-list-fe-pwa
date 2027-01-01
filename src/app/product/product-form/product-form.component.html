@@ -1,41 +1,51 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
-  <div class="form-group">
+  <div class="field">
     <label for="product-name">Nazwa</label>
     <input
       type="text"
       id="product-name"
+      class="input"
       placeholder="Wpisz nazwę"
+      autocomplete="off"
       formControlName="name"
       cdkFocusInitial
       required
     />
   </div>
-  <div class="form-group">
+  <div class="field">
     <label for="product-category">Kategoria</label>
-    <select id="product-category" formControlName="categoryId" required>
+    <select
+      id="product-category"
+      class="input"
+      formControlName="categoryId"
+      required
+    >
       <option value="" disabled>Wybierz kategorię</option>
-      @for (category of categories() ?? []; track category._id) {
+      @for (category of sortedCategories(); track category._id) {
         <option [value]="category._id">{{ category.name }}</option>
       }
     </select>
-    <button type="button" class="btn new_category" (click)="openNewCategory()">
+    <button type="button" class="btn plain" (click)="openNewCategory()">
       + Nowa kategoria
     </button>
   </div>
-  <div class="form-group">
-    <mat-radio-group aria-label="Jednostka" formControlName="unit">
-      <mat-radio-button value="sztuk">szt</mat-radio-button>
-      <mat-radio-button value="gram">g</mat-radio-button>
-      <mat-radio-button value="kilogramów">kg</mat-radio-button>
-    </mat-radio-group>
+  <div class="field">
+    <span class="label" id="product-unit">Jednostka</span>
+    <div class="segments" role="radiogroup" aria-labelledby="product-unit">
+      <label><input type="radio" formControlName="unit" value="sztuk" />szt</label>
+      <label><input type="radio" formControlName="unit" value="gram" />g</label>
+      <label>
+        <input type="radio" formControlName="unit" value="kilogramów" />kg
+      </label>
+    </div>
   </div>
-  <div class="button-section">
-    <button type="button" class="btn btn--decline" (click)="cancelled.emit()">
-      {{ cancelLabel() }}
+  <div class="buttons">
+    <button type="button" class="btn only_wide" (click)="cancelled.emit()">
+      Anuluj
     </button>
     <button
       type="submit"
-      class="btn btn--accept"
+      class="btn main"
       [disabled]="form.invalid || saving()"
     >
       {{ submitLabel() }}

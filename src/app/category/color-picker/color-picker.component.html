@@ -1,0 +1,60 @@
+<div class="field">
+  <span class="label">Kolor</span>
+  <div class="palette">
+    @for (option of options(); track option.color) {
+      <button
+        type="button"
+        class="swatch"
+        [class.black]="option.color === '#000000'"
+        [attr.aria-label]="'Kolor ' + option.color"
+        [attr.aria-pressed]="option.color === color()"
+        [disabled]="option.taken"
+        [style.background]="option.color"
+        [style.color]="isDark(option.color) ? 'white' : 'black'"
+        (click)="color.set(option.color)"
+      >
+        @if (option.color === color()) {
+          <svg lucideCheck size="22"></svg>
+        }
+      </button>
+    }
+  </div>
+  <p>Przygaszone kolory mają już inne kategorie.</p>
+  <button
+    type="button"
+    class="toggle"
+    [attr.aria-expanded]="customOpen()"
+    (click)="customOpen.set(!customOpen())"
+  >
+    <svg lucideChevronDown size="20" [class.closed]="!customOpen()"></svg>
+    Inny kolor
+  </button>
+  @if (customOpen()) {
+    <div class="custom">
+      <label>
+        Barwa
+        <input
+          #hueInput
+          class="hue"
+          type="range"
+          min="0"
+          max="359"
+          [value]="hue()"
+          (input)="hue.set(+hueInput.value); useCustom()"
+        />
+      </label>
+      <label>
+        Jasność
+        <input
+          #lightInput
+          type="range"
+          min="25"
+          max="92"
+          [value]="lightness()"
+          [style.background]="lightnessTrack()"
+          (input)="lightness.set(+lightInput.value); useCustom()"
+        />
+      </label>
+    </div>
+  }
+</div>

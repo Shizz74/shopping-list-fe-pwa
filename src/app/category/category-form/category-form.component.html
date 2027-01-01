@@ -1,32 +1,40 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
-  <div class="form-group">
+  <div class="field">
     <label for="category-name">Nazwa</label>
     <input
       type="text"
       id="category-name"
+      class="input"
       placeholder="Wpisz nazwę"
+      autocomplete="off"
       formControlName="name"
       cdkFocusInitial
       required
     />
   </div>
-  <div class="form-group">
-    <label for="category-color">Kolor</label>
-    <input
-      type="color"
-      class="color-picker"
-      id="category-color"
-      formControlName="color"
-      required
-    />
+  <app-color-picker
+    [color]="color()"
+    [takenColors]="takenColors()"
+    (colorChange)="pickColor($event)"
+  />
+  <div class="field">
+    <span class="label">Tak będzie na liście</span>
+    <div class="card">
+      @for (name of examples(); track name) {
+        <div class="row">
+          <app-strip [color]="color()" />
+          <span class="row_name example">{{ name }}</span>
+        </div>
+      }
+    </div>
   </div>
-  <div class="button-section">
-    <button type="button" class="btn btn--decline" (click)="cancelled.emit()">
-      {{ cancelLabel() }}
+  <div class="buttons">
+    <button type="button" class="btn only_wide" (click)="cancelled.emit()">
+      Anuluj
     </button>
     <button
       type="submit"
-      class="btn btn--accept"
+      class="btn main"
       [disabled]="form.invalid || saving()"
     >
       {{ submitLabel() }}

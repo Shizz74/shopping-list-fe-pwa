@@ -1,11 +1,61 @@
-@if (items(); as items) {
-  <app-table-header [(searchTerm)]="searchTerm" />
-  <app-item-table
-    [items]="items | searchfilter: searchTerm()"
-    [belowHeader]="true"
-    (open)="open($event)"
-    (remove)="remove($event)"
-  />
-} @else if (failed()) {
-  <app-load-error />
-}
+<div class="screen">
+  <header class="screen_header only_wide">
+    <h2>{{ categoryName() }}</h2>
+    <a class="icon_btn accent" aria-label="Nowy produkt" routerLink="/nowy-produkt">
+      <svg lucidePlus size="22"></svg>
+    </a>
+  </header>
+  @if (groups().length > 1) {
+    <div class="jumps only_phone">
+      @for (group of groups(); track group.id) {
+        <button type="button" (click)="jumpTo(group.id)">
+          @if (group.color; as color) {
+            <span [style.background]="color"></span>
+          }
+          {{ group.name }}
+        </button>
+      }
+    </div>
+  }
+  <div class="scroll">
+    @for (group of groups(); track group.id) {
+      <section [id]="'group-' + group.id">
+        <h3 class="section_title">{{ group.name }}</h3>
+        <div class="card">
+          @for (product of group.products; track product._id) {
+            <div class="row">
+              <app-strip [color]="product.categoryId?.color" />
+              <app-star [product]="product" [disabled]="waiting().has(product._id)" />
+              <button type="button" class="row_name" (click)="open(product)">
+                {{ product.name }}
+                @if (waiting().has(product._id)) {
+                  <span class="note">czeka na wysłanie</span>
+                }
+              </button>
+              <span class="row_info">{{ shortUnit(product.unit) }}</span>
+              <button
+                type="button"
+                class="icon_btn quiet"
+                [attr.aria-label]="'Usuń produkt ' + product.name"
+                (click)="remove(product)"
+              >
+                <svg lucideTrash2 size="20"></svg>
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    } @empty {
+      @if (products()) {
+        <p class="empty">Nie ma tu takich produktów.</p>
+      } @else if (failed()) {
+        <app-load-error />
+      } @else {
+        <p class="empty">Wczytuję produkty…</p>
+      }
+    }
+  </div>
+  <div class="footer">
+    <app-search-field [(term)]="searchTerm" placeholder="Szukaj produktu" />
+  </div>
+</div>

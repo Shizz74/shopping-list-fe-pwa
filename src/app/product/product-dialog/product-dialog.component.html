@@ -1,12 +1,11 @@
 <app-modal #modal heading="Nowy produkt" [busy]="saving()">
   @if (error()) {
-    <div class="alert alert-danger" role="alert">{{ error() }}</div>
+    <p class="alert" role="alert">{{ error() }}</p>
   }
   <app-product-form
+    submitLabel="Zapisz i dodaj do listy"
     [value]="initialValue"
     [saving]="saving()"
-    submitLabel="Dodaj do listy"
-    cancelLabel="Anuluj"
     (submitted)="save($event)"
     (cancelled)="modal.close()"
   />

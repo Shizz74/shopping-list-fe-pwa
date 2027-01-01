@@ -1,0 +1,42 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.segments {
+  margin: 0 12px 10px;
+}
+
+app-category,
+app-product,
+.form {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (min-width: 1000px) {
+  :host {
+    flex-direction: row;
+  }
+
+  app-category {
+    flex: none;
+    width: 300px;
+    border-right: 1px solid var(--line);
+  }
+
+  .form {
+    flex: none;
+    width: 356px;
+    border-left: 1px solid var(--line);
+  }
+}
+
+// Not enough space for three columns
+@media (min-width: 1000px) and (max-width: 1239.98px) {
+  .less_important {
+    display: none;
+  }
+}
