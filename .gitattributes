@@ -1,0 +1,4 @@
+# The service worker compares checksums of these files with the published ones,
+# so Windows must not change their line endings before the build
+src/index.html text eol=lf
+src/manifest.webmanifest text eol=lf
