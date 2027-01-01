@@ -1,0 +1,1 @@
+import{f as Bi}from"./chunk-wnq_pLkD.js";import{U as nc}from"./chunk-kWHqnmg7.js";import{b as sa}from"./chunk-Dg1SKDVg.js";function d(t,r){return Bi(this,null,function*(){let{DiscardDialogComponent:e}=yield import(`./chunk-BfO5MDYo.js`),o=t.get(nc).items().find(({item:p})=>p._id===r);o&&t.get(sa).open(e,{data:o,width:`400px`})})}export{d as t};
