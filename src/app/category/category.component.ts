@@ -17,12 +17,13 @@ import {
   ItemTableComponent,
   TableItem,
 } from '../shared/item-table/item-table.component';
+import { LoadErrorComponent } from '../shared/load-error/load-error.component';
 
 @Component({
   selector: 'app-category',
   templateUrl: './category.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ItemTableComponent],
+  imports: [ItemTableComponent, LoadErrorComponent],
 })
 export class CategoryComponent implements OnInit {
   private categoryService = inject(CategoryService);
@@ -32,6 +33,8 @@ export class CategoryComponent implements OnInit {
 
   /** null until loaded */
   categories = signal<Category[] | null>(null);
+  /** No data from the server and no copy on the device. */
+  failed = signal(false);
   items = computed(() =>
     this.categories()?.map(
       ({ _id, name, color }): TableItem => ({ _id, name, color: color ?? null }),
@@ -41,7 +44,10 @@ export class CategoryComponent implements OnInit {
   ngOnInit(): void {
     this.categoryService
       .getAllCategories()
-      .subscribe((categories) => this.categories.set(categories));
+      .subscribe({
+        next: (categories) => this.categories.set(categories),
+        error: () => this.failed.set(true),
+      });
   }
 
   open({ _id }: TableItem) {
@@ -64,7 +70,7 @@ export class CategoryComponent implements OnInit {
   }
 
   private usageWarning(categoryId: string) {
-    return this.productService.getAllProducts().pipe(
+    return this.productService.fetchProducts().pipe(
       map((products) => {
         const used = products.filter(
           (product) => product.categoryId?._id === categoryId,

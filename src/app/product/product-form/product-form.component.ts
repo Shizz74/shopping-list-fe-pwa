@@ -38,8 +38,11 @@ export class ProductFormComponent {
   cancelled = output<void>();
 
   private dialog = inject(MatDialog);
-  /** null until loaded */
-  categories = signal<Category[] | null>(null);
+  private categoryService = inject(CategoryService);
+  /** The copy from the device until the server answers */
+  categories = signal<Category[] | null>(this.categoryService.storedCategories());
+  /** The copy may lack new categories, so it can't tell which were deleted. */
+  private categoriesCurrent = false;
 
   form = inject(NonNullableFormBuilder).group({
     name: ['', [Validators.required, Validators.pattern(/\S/)]],
@@ -48,15 +51,16 @@ export class ProductFormComponent {
   });
 
   constructor() {
-    inject(CategoryService)
-      .getAllCategories()
+    this.categoryService
+      .fetchCategories()
       .pipe(takeUntilDestroyed())
       .subscribe({
         next: (categories) => {
           this.categories.set(categories);
+          this.categoriesCurrent = true;
           this.dropDeletedCategory();
         },
-        error: () => {}, // The select stays empty, so nothing can be saved.
+        error: () => {}, // The copy from the device stays, if there is one.
       });
 
     effect(() => {
@@ -72,6 +76,7 @@ export class ProductFormComponent {
 
   /** A product can still point to a category which no longer exists. */
   private dropDeletedCategory(): void {
+    if (!this.categoriesCurrent) return;
     const categories = this.categories();
     const { categoryId } = this.form.controls;
     if (categories && !categories.some(({ _id }) => _id === categoryId.value)) {

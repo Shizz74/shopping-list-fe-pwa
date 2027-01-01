@@ -17,12 +17,18 @@ import {
 } from '../shared/item-table/item-table.component';
 import { SearchfilterPipe } from '../shared/pipe/searchfilter.pipe';
 import { TableHeaderComponent } from '../shared/table-header/table-header.component';
+import { LoadErrorComponent } from '../shared/load-error/load-error.component';
 
 @Component({
   selector: 'app-product',
   templateUrl: './product.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SearchfilterPipe, TableHeaderComponent, ItemTableComponent],
+  imports: [
+    SearchfilterPipe,
+    TableHeaderComponent,
+    ItemTableComponent,
+    LoadErrorComponent,
+  ],
 })
 export class ProductComponent implements OnInit {
   private productService = inject(ProductService);
@@ -32,6 +38,8 @@ export class ProductComponent implements OnInit {
   searchTerm = signal('');
   /** null until loaded */
   products = signal<Product[] | null>(null);
+  /** No data from the server and no copy on the device. */
+  failed = signal(false);
   items = computed(() =>
     this.products()?.map(
       ({ _id, name, categoryId }): TableItem => ({
@@ -46,7 +54,10 @@ export class ProductComponent implements OnInit {
   ngOnInit(): void {
     this.productService
       .getAllProducts()
-      .subscribe((products) => this.products.set(products));
+      .subscribe({
+        next: (products) => this.products.set(products),
+        error: () => this.failed.set(true),
+      });
   }
 
   open({ _id }: TableItem) {

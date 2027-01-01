@@ -16,12 +16,13 @@ import {
   ItemTableComponent,
   TableItem,
 } from '../shared/item-table/item-table.component';
+import { LoadErrorComponent } from '../shared/load-error/load-error.component';
 
 @Component({
   selector: 'app-lists',
   templateUrl: './lists.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgxSpinnerModule, ItemTableComponent],
+  imports: [NgxSpinnerModule, ItemTableComponent, LoadErrorComponent],
 })
 export class ListsComponent implements OnInit {
   private listsService = inject(ListsService);
@@ -31,6 +32,8 @@ export class ListsComponent implements OnInit {
 
   /** null until loaded */
   lists = signal<List[] | null>(null);
+  /** No data from the server and no copy on the device. */
+  failed = signal(false);
   /** Newest first */
   items = computed(() => {
     const lists = this.lists();
@@ -49,7 +52,10 @@ export class ListsComponent implements OnInit {
         this.lists.set(lists);
         this.spinner.hide();
       },
-      error: () => this.spinner.hide(),
+      error: () => {
+        this.failed.set(true);
+        this.spinner.hide();
+      },
     });
   }
 
