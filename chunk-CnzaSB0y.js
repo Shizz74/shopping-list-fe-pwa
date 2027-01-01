@@ -1,0 +1,1 @@
+function a(n,o){return!navigator.onLine||n.status===0||n.status===504?`Ta zmiana wymaga internetu. Połącz się i spróbuj ponownie.`:o}export{a as t};
