@@ -4,7 +4,6 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   MAT_DIALOG_DATA,
   MatDialog,
@@ -22,8 +21,6 @@ export interface ConfirmDialogData {
   name: string;
   /** Runs after "Tak"; the dialog stays open until it succeeds. */
   action: () => Observable<unknown>;
-  /** Extra warning to load; "Tak" is blocked until it is known. */
-  warning?: Observable<string>;
 }
 
 @Component({
@@ -40,21 +37,6 @@ export class ConfirmDialogComponent {
   data = inject<ConfirmDialogData>(MAT_DIALOG_DATA);
   busy = signal(false);
   error = signal('');
-  warning = signal('');
-  checking = signal(!!this.data.warning);
-
-  constructor() {
-    this.data.warning?.pipe(takeUntilDestroyed()).subscribe({
-      next: (warning) => {
-        this.warning.set(warning);
-        this.checking.set(false);
-      },
-      error: (error) =>
-        this.warning.set(
-          failureMessage(error, 'Nie udało się sprawdzić, czy można to usunąć.'),
-        ),
-    });
-  }
 
   confirm() {
     this.busy.set(true);

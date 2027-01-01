@@ -3,6 +3,7 @@ import { HttpClient } from "@angular/common/http";
 
 import { Category, CategoryFormValue } from '../interface/category';
 import { env } from '../../environments/environment'
+import { List } from '../interface/list';
 import { Product } from '../interface/product';
 import { Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
@@ -75,15 +76,30 @@ export class CategoryService {
       );
   }
 
-  deleteCategory(_id: string){
-    return this.http.delete(`${env.apiUrl}/category/${_id}`).pipe(
+  /** A category with products needs `moveTo`, which takes them over. */
+  deleteCategory(_id: string, moveTo?: Category) {
+    const params = moveTo ? { moveTo: moveTo._id } : undefined;
+    return this.http.delete(`${env.apiUrl}/category/${_id}`, { params }).pipe(
       tap(() => {
         updateCache<Category>('categories', (categories) =>
           categories.filter((category) => category._id !== _id),
         );
-        this.updateProducts(_id, () => null);
+        if (moveTo) this.moveProducts(_id, moveTo);
       }),
     );
+  }
+
+  /** Repeats on the device what the server did, also for products not sent yet. */
+  private moveProducts(_id: string, moveTo: Category): void {
+    const move = (product: Product): Product =>
+      product.categoryId?._id === _id
+        ? { ...product, categoryId: moveTo }
+        : product;
+    updateCache<Product>('products', (products) => products.map(move));
+    updateCache<List>('lists', (lists) =>
+      lists.map((list) => ({ ...list, products: list.products.map(move) })),
+    );
+    this.outbox.changeProducts(move);
   }
 
   getSpecCat(_id: string) {
@@ -98,22 +114,17 @@ export class CategoryService {
             category._id === _id ? { ...category, ...body } : category,
           ),
         );
-        this.updateProducts(_id, (category) => ({ ...category, ...body }));
+        this.updateProducts(_id, body);
       }),
     );
   }
 
   /** Stored products contain a copy of their category. */
-  private updateProducts(
-    _id: string,
-    change: (
-      category: NonNullable<Product['categoryId']>,
-    ) => Product['categoryId'],
-  ): void {
+  private updateProducts(_id: string, body: CategoryFormValue): void {
     updateCache<Product>('products', (products) =>
       products.map((product) =>
         product.categoryId?._id === _id
-          ? { ...product, categoryId: change(product.categoryId) }
+          ? { ...product, categoryId: { ...product.categoryId, ...body } }
           : product,
       ),
     );

@@ -4,9 +4,6 @@
   }
   <p>{{ data.question }}</p>
   <strong>{{ data.name }}</strong>
-  @if (warning()) {
-    <p>{{ warning() }}</p>
-  }
   <div class="buttons">
     <button
       type="button"
@@ -19,7 +16,7 @@
     <button
       type="button"
       class="btn btn--accept"
-      [disabled]="busy() || checking()"
+      [disabled]="busy()"
       (click)="confirm()"
     >
       Tak
