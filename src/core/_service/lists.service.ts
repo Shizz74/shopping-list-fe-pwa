@@ -8,6 +8,7 @@ import { finalize, map, shareReplay, tap } from 'rxjs/operators';
 import {
   addMissing,
   cacheThenFetch,
+  fetchToCache,
   readCache,
   updateCache,
 } from '../offline/local-cache';
@@ -32,11 +33,20 @@ export class ListsService {
     private http: HttpClient
   ) { }
 
+  private request = this.http.get<List[]>(env.apiUrl + '/lists');
+
+  /** The copy from the device first, then lists from the server. */
   getAllLists(): Observable<List[]> {
-    return cacheThenFetch(
-      'lists',
-      this.http.get<List[]>(env.apiUrl + '/lists'),
-    ).pipe(map((lists) => addMissing(lists, this.outbox.lists())));
+    return cacheThenFetch('lists', this.request).pipe(
+      map((lists) => addMissing(lists, this.outbox.lists())),
+    );
+  }
+
+  /** Only from the server; fails without internet. */
+  fetchLists(): Observable<List[]> {
+    return fetchToCache('lists', this.request).pipe(
+      map((lists) => addMissing(lists, this.outbox.lists())),
+    );
   }
 
   /** Without internet the list waits on the device and is sent later. */

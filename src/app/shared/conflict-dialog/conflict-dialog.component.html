@@ -1,0 +1,76 @@
+<app-modal #modal [heading]="heading" [busy]="busy() && !!existing()">
+  @if (failed()) {
+    <div class="alert alert-danger" role="alert">
+      Nie udało się sprawdzić danych. Połącz się z internetem.
+    </div>
+    <div class="buttons">
+      <button type="button" class="btn btn--accept" (click)="load()">
+        Spróbuj ponownie
+      </button>
+    </div>
+  }
+  <p>
+    {{ texts.added }} <strong>{{ entry.item.name }}</strong> czeka w telefonie.
+    @if (isOther) {
+      Serwer nie przyjął tych danych. Zmień nazwę i spróbuj ponownie.
+    }
+    @if (existing(); as existing) {
+      @if (isColor) {
+        Ten sam kolor ma już kategoria <strong>{{ existing.name }}</strong
+        >.
+      } @else {
+        Taka nazwa jest już w bazie.
+      }
+    }
+  </p>
+  @if (existingProduct(); as product) {
+    <p>
+      W bazie: <strong>{{ product.name }}</strong
+      >, {{ product.categoryId?.name ?? "bez kategorii" }},
+      {{ product.unit | unitShort }}
+    </p>
+  }
+  @if (!isColor && !isOther) {
+    <div class="buttons">
+      <button
+        type="button"
+        class="btn btn--accept"
+        [disabled]="busy() || !existing()"
+        (click)="useExisting()"
+      >
+        {{ texts.use }}
+      </button>
+    </div>
+  }
+  <form (submit)="$event.preventDefault(); save()">
+    <div class="form-group">
+      @if (isColor) {
+        <label for="conflict-color">Wybierz inny kolor</label>
+        <input
+          type="color"
+          id="conflict-color"
+          [value]="color()"
+          (input)="color.set($any($event.target).value)"
+        />
+      } @else {
+        <label for="conflict-name">
+          {{ isOther ? "Nazwa" : "albo zapisz pod inną nazwą" }}
+        </label>
+        <input
+          type="text"
+          id="conflict-name"
+          [value]="name()"
+          (input)="name.set($any($event.target).value)"
+        />
+      }
+    </div>
+    <div class="button-section">
+      <button type="button" class="btn btn--decline" (click)="modal.close()">
+        Później
+      </button>
+      <button type="submit" class="btn btn--accept" [disabled]="!canSave()">
+        Zapisz
+      </button>
+    </div>
+  </form>
+</app-modal>

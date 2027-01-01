@@ -58,7 +58,7 @@ export class SyncService {
     else this.sendNow();
   }
 
-  private sendNow(): void {
+  sendNow(): void {
     this.retries = 0;
     this.send();
   }

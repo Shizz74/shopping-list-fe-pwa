@@ -53,6 +53,10 @@ export class OutboxService {
       entry.kind === 'list' ? [entry.item] : [],
     ),
   );
+  /** Refused by the server; they wait for a decision of the user. */
+  readonly conflicts = computed(() =>
+    this.newItems().filter(({ conflict }) => conflict),
+  );
   /** Emits when an item starts waiting. */
   readonly added = new Subject<void>();
 
@@ -107,11 +111,34 @@ export class OutboxService {
   }
 
   setConflict(_id: string, conflict: string): void {
-    this.write(
-      this.read().map((entry) =>
-        entry.item._id === _id ? { ...entry, conflict } : entry,
-      ),
+    this.change((entry) =>
+      entry.item._id === _id ? { ...entry, conflict } : entry,
     );
+  }
+
+  /** Lets the item be sent again, with a new name or color. */
+  retry(_id: string, change: { name?: string; color?: string }): void {
+    this.change((entry) =>
+      entry.item._id === _id
+        ? ({
+            ...entry,
+            item: { ...entry.item, ...change },
+            conflict: undefined,
+          } as NewItem)
+        : entry,
+    );
+  }
+
+  changeProducts(change: (product: Product) => Product): void {
+    this.change((entry) =>
+      entry.kind === 'product'
+        ? { ...entry, item: change(entry.item) }
+        : entry,
+    );
+  }
+
+  private change(change: (entry: NewItem) => NewItem): void {
+    this.write(this.read().map(change));
   }
 
   /** Leaves out products the server doesn't know yet. */
