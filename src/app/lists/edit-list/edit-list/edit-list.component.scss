@@ -20,6 +20,15 @@
     color: white;
 }
 
+// Stays right below .table_header, which is 67px high
+.progress,
+.new_product {
+    position: sticky;
+    top: 67px;
+    z-index: 2;
+    background: var(--bg-color);
+}
+
 .progress {
     display: flex;
     align-items: center;
@@ -62,13 +71,8 @@
     cursor: pointer;
 }
 
-// Stays right below .table_header, which is 67px high
 .new_product {
-    position: sticky;
-    top: 67px;
-    z-index: 2;
     padding-bottom: 10px;
-    background: var(--bg-color);
 
     button {
         width: 100%;
